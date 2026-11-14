@@ -132,10 +132,13 @@ export function StudentPreview() {
   )
 }
 
+// Mirrors the real search card (pages/talent/TalentSearch.tsx): branch, then
+// "Graduating <year> · <college>", or "Independent" for students with no
+// college. College names here are made up for illustration.
 const CANDIDATES = [
-  { initials: 'CSE · 2026', skills: ['React', 'Node.js', 'SQL'], trust: 'Verified', verified: true },
-  { initials: 'IT · 2026', skills: ['React', 'SQL', 'AWS'], trust: 'College-confirmed', verified: true },
-  { initials: 'ECE · 2027', skills: ['SQL', 'Python'], trust: 'Self-reported', verified: false },
+  { branch: 'B.Tech, CSE', year: 2026, college: 'Vidyanagar Institute of Technology', skills: ['React', 'Node.js', 'SQL'], trust: 'Verified', verified: true },
+  { branch: 'B.Tech, IT', year: 2026, college: 'Kaveri College of Engineering', skills: ['React', 'SQL', 'AWS'], trust: 'College-confirmed', verified: true },
+  { branch: 'B.Sc, Computer Science', year: 2027, college: null, skills: ['SQL', 'Python'], trust: 'Self-reported', verified: false },
 ]
 
 export function RecruiterPreview() {
@@ -148,13 +151,16 @@ export function RecruiterPreview() {
         </div>
         <div className="mt-4 space-y-3">
           {CANDIDATES.map((c) => (
-            <div key={c.initials} className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div key={c.branch} className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <Lock className="h-3.5 w-3.5 text-gray-500" />
-                  {c.initials}
-                  {c.verified && <BadgeCheck className="h-4 w-4 text-sky-300" aria-label="Verified skills" />}
+                  <span className="truncate">{c.branch}</span>
+                  {c.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-sky-300" aria-label="Verified skills" />}
                 </div>
+                <p className="mt-0.5 truncate text-xs text-gray-400">
+                  Graduating {c.year} · {c.college ?? 'Independent'}
+                </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {c.skills.map((s) => (
                     <span key={s} className="rounded-md bg-blue-500/10 px-2 py-0.5 text-xs text-blue-100">{s}</span>

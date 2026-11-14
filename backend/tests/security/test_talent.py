@@ -159,6 +159,39 @@ def test_only_opted_in_students_whose_college_allows_it(make_client, auth, db, r
     assert rit.student.id in ids
 
 
+def test_cards_and_the_shortlist_name_the_college(make_client, auth, db, rit):
+    """A recruiter weighs the college as much as the branch, so it is on every
+    view of a student - and can be searched for."""
+    hr, _ = _employer(db)
+    c, h = _hr(make_client, auth, hr)
+    solo = _independent(db, "Solo Learner")
+    rit.student.open_to_recruiters = True
+    rit.college.allow_open_recruiters = True
+    db.commit()
+
+    cards = {r["id"]: r for r in c.get("/api/talent/search", headers=h).json()["results"]}
+    assert cards[rit.student.id]["college"] == rit.college.name
+    assert cards[solo.id]["college"] is None
+
+    by_college = c.get("/api/talent/search", headers=h, params={"college": rit.college.name[:4]}).json()
+    assert [r["id"] for r in by_college["results"]] == [rit.student.id]
+    alone = c.get("/api/talent/search", headers=h, params={"college": "independent"}).json()
+    assert [r["id"] for r in alone["results"]] == [solo.id]
+    typed = c.get("/api/talent/search", headers=h, params={"q": rit.college.name.lower()}).json()
+    assert [r["id"] for r in typed["results"]] == [rit.student.id]
+
+    for s in (rit.student, solo):
+        assert c.put(f"/api/talent/shortlist/{s.id}", headers=h, json={}).status_code in (200, 201, 204)
+    listed = {r["student_id"]: r for r in c.get("/api/talent/shortlist", headers=h).json()}
+    assert listed[rit.student.id]["college"] == rit.college.name
+    assert listed[solo.id]["college"] is None
+
+    rit.student.open_to_recruiters = False
+    db.commit()
+    gone = {r["student_id"]: r for r in c.get("/api/talent/shortlist", headers=h).json()}[rit.student.id]
+    assert gone["available"] is False and gone["college"] is None
+
+
 def test_a_card_hides_who_it_is_until_a_view_is_spent(make_client, auth, db):
     hr, org = _employer(db)
     s = _independent(db, skills=[("Python", STUDENT)])

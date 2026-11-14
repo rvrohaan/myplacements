@@ -215,12 +215,19 @@ def _card(s: Student, mine: dict[str, dict], college: Optional[str], unlocked: b
 
 
 def search(db: Session, org: HiringOrg, *, skills: list[str], text: str = "", programme: str = "",
-           graduation_from: Optional[int] = None, graduation_to: Optional[int] = None,
+           college: str = "", graduation_from: Optional[int] = None, graduation_to: Optional[int] = None,
            verified_only: bool = False) -> dict:
     q = pool(db)
     if programme.strip():
         like = f"%{programme.strip()}%"
         q = q.filter(or_(Student.programme.ilike(like), Student.branch.ilike(like)))
+    if college.strip():
+        # pool() already joins College. "Independent" finds students with no college.
+        name = college.strip()
+        if name.lower() == "independent":
+            q = q.filter(Student.college_id.is_(None))
+        else:
+            q = q.filter(College.name.ilike(f"%{name}%"))
     if graduation_from:
         q = q.filter(Student.batch_year >= graduation_from)
     if graduation_to:
@@ -242,6 +249,7 @@ def search(db: Session, org: HiringOrg, *, skills: list[str], text: str = "", pr
         if wanted and not fit[1]:
             continue
         if text and not (text in (s.branch or "").lower() or text in (s.programme or "").lower()
+                         or text in (colleges.get(s.college_id) or "").lower()
                          or any(text in k for k in mine)):
             continue
         scored.append((s, mine, fit))
@@ -308,6 +316,8 @@ def shortlist(db: Session, org: HiringOrg) -> list[dict]:
     rows = (db.query(ShortlistEntry).filter(ShortlistEntry.org_id == org.id)
             .order_by(ShortlistEntry.created_at.desc()).all())
     students = {s.id: s for s in db.query(Student).filter(Student.id.in_([r.student_id for r in rows]))} if rows else {}
+    colleges = {c.id: c.name for c in db.query(College).filter(
+        College.id.in_({s.college_id for s in students.values() if s.college_id}))} if students else {}
     out = []
     for r in rows:
         s = students.get(r.student_id)
@@ -320,6 +330,8 @@ def shortlist(db: Session, org: HiringOrg) -> list[dict]:
             "programme": s.programme if available else None,
             "branch": s.branch if available else None,
             "graduation_year": s.batch_year if available else None,
+            # None for a student with no college, so "available" tells the two apart.
+            "college": colleges.get(s.college_id) if available else None,
             "note": r.note,
             "added_at": r.created_at.isoformat(),
         })

@@ -54,7 +54,7 @@ export default function TalentShortlist() {
                   <p className="font-medium text-gray-400">No longer available</p>
                 )}
                 <p className="text-xs text-gray-500">
-                  {r.available ? `${[r.programme, r.branch].filter(Boolean).join(', ')} · Graduating ${r.graduation_year} · ` : 'They stopped sharing their profile. · '}
+                  {r.available ? `${r.college ?? 'Independent'} · ${[r.programme, r.branch].filter(Boolean).join(', ')} · Graduating ${r.graduation_year} · ` : 'They stopped sharing their profile. · '}
                   Added {formatDate(r.added_at)}
                 </p>
                 {r.note && <p className="mt-1 text-sm text-gray-700 whitespace-pre-line">{r.note}</p>}

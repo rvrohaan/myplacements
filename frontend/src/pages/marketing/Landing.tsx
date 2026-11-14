@@ -10,7 +10,6 @@ import {
   LineChart,
   ListChecks,
   MessagesSquare,
-  Quote,
   Rocket,
   Search,
   Sparkles,
@@ -19,7 +18,6 @@ import Hero from '@/components/ui/animated-shader-hero'
 import { GlassmorphismNavBar } from '@/components/ui/glassmorphism-navbar'
 import { BentoFeatures, type BentoFeature } from '@/components/ui/bento-features'
 import { HowItWorks, type HowItWorksStep } from '@/components/ui/how-it-works'
-import { StaggerTestimonials, type TestimonialItem } from '@/components/ui/stagger-testimonials'
 import PricingTable, { type Plan, type PlanGroup } from '@/components/ui/modern-pricing-table'
 import FindPortalModal from '@/pages/marketing/FindPortalModal'
 import { PortalSpotlight, RecruiterPreview, StudentPreview } from '@/pages/marketing/PortalSpotlight'
@@ -84,50 +82,6 @@ const STEPS: HowItWorksStep[] = [
       'Live branch-wise analytics',
       'NAAC/NIRF-ready reports',
     ],
-  },
-]
-
-// PLACEHOLDER testimonials — swap for real quotes (and real photos) before launch.
-const TESTIMONIALS: TestimonialItem[] = [
-  {
-    testimonial: 'Our officers stopped juggling spreadsheets in week one. Drives that took days to coordinate now take hours.',
-    by: 'Dr. Meera Nair, TPO at an engineering college',
-    imgSrc: 'https://i.pravatar.cc/150?img=1',
-  },
-  {
-    testimonial: 'The AI allocation is uncannily good — it paired our fintech recruiters with the officer who knew them best.',
-    by: 'Rajesh Kumar, Placement Head',
-    imgSrc: 'https://i.pravatar.cc/150?img=2',
-  },
-  {
-    testimonial: 'Students actually prepare now. The mock interviews feel real enough that the real ones feel easy.',
-    by: 'Ananya S., Final-year CSE student',
-    imgSrc: 'https://i.pravatar.cc/150?img=3',
-  },
-  {
-    testimonial: 'NAAC asked for placement data; we exported it in one afternoon instead of one month.',
-    by: 'Prof. Venkatesh Rao, Principal',
-    imgSrc: 'https://i.pravatar.cc/150?img=4',
-  },
-  {
-    testimonial: 'Follow-ups used to fall through the cracks. Now nothing does.',
-    by: 'Divya Menon, Placement Officer',
-    imgSrc: 'https://i.pravatar.cc/150?img=5',
-  },
-  {
-    testimonial: 'We onboarded 3,000 students from Excel in under an hour.',
-    by: 'Suresh Patil, Placement Coordinator',
-    imgSrc: 'https://i.pravatar.cc/150?img=6',
-  },
-  {
-    testimonial: 'Branch-wise analytics finally gave management the visibility they kept asking for.',
-    by: 'Kavitha R., Deputy TPO',
-    imgSrc: 'https://i.pravatar.cc/150?img=7',
-  },
-  {
-    testimonial: 'Best decision our placement cell made this year.',
-    by: 'Arjun Mehta, Training & Placement Officer',
-    imgSrc: 'https://i.pravatar.cc/150?img=8',
   },
 ]
 
@@ -339,7 +293,7 @@ const RECRUITER_POINTS = [
   },
   {
     title: 'Open, shortlist, reach out',
-    text: 'Search cards stay anonymous; open a profile to see name, email, resume and placement passport, then shortlist.',
+    text: 'Search cards show the college, branch, graduation year and skills; open a profile to see name, email, resume and placement passport.',
   },
   {
     title: 'Verified companies only',
@@ -358,7 +312,6 @@ const SECTION_NAV: Array<[string, string]> = [
   ['for-students', 'For Students'],
   ['for-recruiters', 'For Recruiters'],
   ['how-it-works', 'How It Works'],
-  ['testimonials', 'Testimonials'],
   ...(SHOW_PRICING ? ([['pricing', 'Pricing']] as Array<[string, string]>) : []),
 ]
 
@@ -412,7 +365,6 @@ export default function Landing() {
           { name: 'For Students', icon: GraduationCap, action: scrollTo('for-students') },
           { name: 'For Recruiters', icon: Briefcase, action: scrollTo('for-recruiters') },
           { name: 'How It Works', icon: ListChecks, action: scrollTo('how-it-works') },
-          { name: 'Testimonials', icon: Quote, action: scrollTo('testimonials') },
           ...(SHOW_PRICING
             ? [{ name: 'Pricing', icon: IndianRupee, action: scrollTo('pricing') }]
             : []),
@@ -478,13 +430,6 @@ export default function Landing() {
         heading="Up and running in three steps"
         subheading="From onboarding to placement reports — the whole cycle lives in one place."
         steps={STEPS}
-      />
-
-      <StaggerTestimonials
-        id="testimonials"
-        heading="Loved by placement teams"
-        subheading="Placement officers, principals and students on what changed after the switch."
-        testimonials={TESTIMONIALS}
       />
 
       {SHOW_PRICING && (

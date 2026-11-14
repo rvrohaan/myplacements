@@ -1989,6 +1989,8 @@ export interface TalentShortlistEntry {
   programme: string | null
   branch: string | null
   graduation_year: number | null
+  /** Null for a student with no college (or one no longer available). */
+  college: string | null
   note: string | null
   added_at: string
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Eye, FileText, Search, Star } from 'lucide-react'
+import { Building2, Eye, FileText, Search, Star } from 'lucide-react'
 import api from '@/lib/api'
 import type { SkillLevel, TalentCard } from '@/types'
 import { cn } from '@/lib/utils'
@@ -39,6 +39,7 @@ export default function TalentSearch() {
   const [params, setParams] = useSearchParams()
   const [form, setForm] = useState({
     skills: params.get('skills') ?? '', programme: params.get('programme') ?? '',
+    college: params.get('college') ?? '',
     from: params.get('from') ?? '', to: params.get('to') ?? '', verified: params.get('verified') === '1',
   })
   const [data, setData] = useState<{ total: number; results: TalentCard[] } | null>(null)
@@ -51,13 +52,14 @@ export default function TalentSearch() {
     try {
       const { data: res } = await api.get('/talent/search', {
         params: {
-          skills: f.skills, programme: f.programme || undefined, verified_only: f.verified || undefined,
+          skills: f.skills, programme: f.programme || undefined, college: f.college || undefined,
+          verified_only: f.verified || undefined,
           graduation_from: f.from || undefined, graduation_to: f.to || undefined,
         },
       })
       setData(res)
       setParams(Object.fromEntries(Object.entries({
-        skills: f.skills, programme: f.programme, from: f.from, to: f.to, verified: f.verified ? '1' : '',
+        skills: f.skills, programme: f.programme, college: f.college, from: f.from, to: f.to, verified: f.verified ? '1' : '',
       }).filter(([, v]) => v)), { replace: true })
     } catch (e) {
       setError(apiError(e, 'Could not search. Please try again.'))
@@ -91,7 +93,7 @@ export default function TalentSearch() {
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); run() }}
-        className="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-1 md:grid-cols-[2fr_1fr_auto_auto] gap-3 items-end">
+        className="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto_auto] gap-3 items-end">
         <label className="block">
           <span className="block text-xs font-medium text-gray-500 mb-1">Skills, separated by commas</span>
           <input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })}
@@ -101,6 +103,11 @@ export default function TalentSearch() {
           <span className="block text-xs font-medium text-gray-500 mb-1">Degree or field</span>
           <input value={form.programme} onChange={(e) => setForm({ ...form, programme: e.target.value })}
             maxLength={80} className={inputClass} placeholder="B.Tech, MBA, Computer Science…" />
+        </label>
+        <label className="block">
+          <span className="block text-xs font-medium text-gray-500 mb-1">College</span>
+          <input value={form.college} onChange={(e) => setForm({ ...form, college: e.target.value })}
+            maxLength={120} className={inputClass} placeholder="Name, or Independent" />
         </label>
         <fieldset className="block">
           <legend className="block text-xs font-medium text-gray-500 mb-1">Graduating</legend>
@@ -115,7 +122,7 @@ export default function TalentSearch() {
         <button type="submit" disabled={loading} className={primaryBtn}>
           <Search className="w-4 h-4" />{loading ? 'Searching…' : 'Search'}
         </button>
-        <label className="md:col-span-4 inline-flex items-center gap-2 text-sm text-gray-700">
+        <label className="md:col-span-5 inline-flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={form.verified} onChange={(e) => setForm({ ...form, verified: e.target.checked })}
             className="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
           Only count verified skills
@@ -147,9 +154,13 @@ function Card({ c, onShortlist }: { c: TalentCard; onShortlist: () => void }) {
           <p className="font-semibold text-gray-900 truncate">
             {c.name ?? `${[c.programme, c.branch].filter(Boolean).join(', ')}`}
           </p>
+          <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-gray-700 min-w-0">
+            <Building2 className="w-3.5 h-3.5 shrink-0 text-gray-400" aria-hidden="true" />
+            <span className="truncate">{c.college ?? 'Independent (no college)'}</span>
+          </p>
           <p className="text-xs text-gray-500">
             {c.name && `${[c.programme, c.branch].filter(Boolean).join(', ')} · `}
-            Graduating {c.graduation_year} · {c.college ?? 'Independent'}
+            Graduating {c.graduation_year}
           </p>
         </div>
         {c.match !== null && (

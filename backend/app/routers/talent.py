@@ -93,6 +93,7 @@ def search(
     skills: str = Query(default="", max_length=400, description="Comma-separated"),
     q: str = Query(default="", max_length=80),
     programme: str = Query(default="", max_length=80),
+    college: str = Query(default="", max_length=120),
     graduation_from: Optional[int] = Query(default=None, ge=2000, le=2045),
     graduation_to: Optional[int] = Query(default=None, ge=2000, le=2045),
     verified_only: bool = False,
@@ -100,7 +101,7 @@ def search(
     db: Session = Depends(get_db),
 ):
     return talent.search(db, employer.org, skills=skills.split(","), text=q, programme=programme,
-                         graduation_from=graduation_from, graduation_to=graduation_to,
+                         college=college, graduation_from=graduation_from, graduation_to=graduation_to,
                          verified_only=verified_only)
 
 

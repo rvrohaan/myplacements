@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Mail, Star } from 'lucide-react'
+import { ArrowLeft, Building2, Mail, Star } from 'lucide-react'
 import api from '@/lib/api'
 import type { TalentProfile as Profile } from '@/types'
 import { cn } from '@/lib/utils'
@@ -62,6 +62,10 @@ export default function TalentProfile() {
           <aside className="bg-white rounded-xl border border-gray-200 p-4 space-y-4 lg:sticky lg:top-4">
             <div>
               <p className="font-semibold text-gray-900">{data.name}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-700">
+                <Building2 className="w-3.5 h-3.5 shrink-0 text-gray-400" aria-hidden="true" />
+                {data.college ?? 'Independent (no college)'}
+              </p>
               <p className="text-xs text-gray-500">{[data.programme, data.branch].filter(Boolean).join(', ')} · {data.batch_year}</p>
             </div>
             {data.email && (
