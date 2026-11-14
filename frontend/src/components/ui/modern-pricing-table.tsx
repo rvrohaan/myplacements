@@ -23,11 +23,28 @@ export interface Plan {
   isFeatured?: boolean
 }
 
+/** One audience's plans (colleges, students, recruiters...). */
+export interface PlanGroup {
+  key: string
+  label: string
+  /** One line under the switcher, e.g. what the plans are metered by. */
+  note?: string
+  plans: Plan[]
+}
+
 interface PricingTableProps {
   heading?: string
   subheading?: string
-  plans: Plan[]
+  groups: PlanGroup[]
   id?: string
+}
+
+/** The largest yearly saving among a group's paid plans, as a whole percent. */
+function bestSaving(plans: Plan[]): number {
+  return plans.reduce((best, p) => {
+    if (!p.price.monthly) return best
+    return Math.max(best, Math.round((1 - p.price.yearly / (p.price.monthly * 12)) * 100))
+  }, 0)
 }
 
 const AnimatedDigit: React.FC<{ digit: string; index: number }> = ({ digit, index }) => (
@@ -71,8 +88,12 @@ const cardVariants = {
   visible: { opacity: 1, y: 0, scale: 1 },
 }
 
-export default function PricingTable({ heading = 'Choose your plan', subheading, plans, id }: PricingTableProps) {
+export default function PricingTable({ heading = 'Choose your plan', subheading, groups, id }: PricingTableProps) {
   const [isYearly, setIsYearly] = useState(false)
+  const [groupKey, setGroupKey] = useState(groups[0]?.key)
+  const group = groups.find((g) => g.key === groupKey) ?? groups[0]
+  const plans = group?.plans ?? []
+  const saving = bestSaving(plans)
 
   return (
     <section id={id} className="bg-gray-950 py-24">
@@ -88,6 +109,29 @@ export default function PricingTable({ heading = 'Choose your plan', subheading,
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white">{heading}</h2>
             {subheading && <p className="mx-auto max-w-2xl text-gray-400">{subheading}</p>}
           </div>
+
+          {groups.length > 1 && (
+            <div className="flex justify-center">
+              <div role="tablist" aria-label="Plans for" className="inline-flex flex-wrap justify-center gap-1 rounded-full border border-white/10 bg-white/5 p-1">
+                {groups.map((g) => (
+                  <button
+                    key={g.key}
+                    role="tab"
+                    aria-selected={g.key === group?.key}
+                    onClick={() => setGroupKey(g.key)}
+                    className={cn(
+                      'rounded-full px-5 py-2 text-sm font-medium transition-colors',
+                      g.key === group?.key
+                        ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow-sm shadow-blue-500/25'
+                        : 'text-gray-400 hover:text-white',
+                    )}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center justify-center">
             <Tabs
@@ -106,16 +150,20 @@ export default function PricingTable({ heading = 'Choose your plan', subheading,
                   className="flex flex-1 cursor-pointer items-center gap-2 px-4 text-base font-medium data-[state=active]:bg-gray-900 data-[state=active]:text-white"
                 >
                   Yearly
-                  <span className="rounded-full bg-emerald-500/15 px-2 py-1 text-xs font-medium text-emerald-300">
-                    Save 20%
-                  </span>
+                  {saving > 0 && (
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-1 text-xs font-medium text-emerald-300">
+                      Save up to {saving}%
+                    </span>
+                  )}
                 </TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
+          {group?.note && <p className="text-sm text-gray-500">{group.note}</p>}
         </motion.div>
 
         <motion.div
+          key={group?.key}
           className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
           variants={containerVariants}
           initial="hidden"
@@ -135,7 +183,7 @@ export default function PricingTable({ heading = 'Choose your plan', subheading,
 
               <div
                 className={cn(
-                  'relative h-full rounded-2xl border-2 p-8 transition-all duration-300',
+                  'relative flex h-full flex-col rounded-2xl border-2 p-8 transition-all duration-300',
                   plan.isFeatured
                     ? 'border-blue-500/60 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 shadow-lg shadow-blue-500/10'
                     : 'border-white/10 bg-white/5 hover:border-blue-400/30',
@@ -145,6 +193,12 @@ export default function PricingTable({ heading = 'Choose your plan', subheading,
                   <h3 className="text-2xl font-bold text-white">{plan.title}</h3>
                   <p className="text-sm text-gray-400">{plan.description}</p>
 
+                  {plan.price.monthly === 0 ? (
+                    <div className="space-y-2">
+                      <div className="text-4xl font-bold text-white">Free</div>
+                      <div className="text-sm text-gray-500">forever</div>
+                    </div>
+                  ) : (
                   <div className="space-y-2">
                     <div className="flex items-center justify-center text-4xl font-bold tabular-nums text-white">
                       ₹
@@ -162,6 +216,7 @@ export default function PricingTable({ heading = 'Choose your plan', subheading,
                       )}
                     </div>
                   </div>
+                  )}
                 </div>
 
                 <div className="mb-8 space-y-4">
@@ -178,7 +233,7 @@ export default function PricingTable({ heading = 'Choose your plan', subheading,
                 <a
                   href={plan.ctaHref}
                   className={cn(
-                    'block w-full rounded-lg py-3 text-center text-sm font-semibold transition-all',
+                    'mt-auto block w-full rounded-lg py-3 text-center text-sm font-semibold transition-all',
                     plan.isFeatured
                       ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:from-blue-600 hover:to-cyan-600 shadow-sm shadow-blue-500/25'
                       : 'border border-white/15 bg-white/5 text-white hover:bg-white/10',

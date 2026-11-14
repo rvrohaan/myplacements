@@ -20,7 +20,7 @@ import { GlassmorphismNavBar } from '@/components/ui/glassmorphism-navbar'
 import { BentoFeatures, type BentoFeature } from '@/components/ui/bento-features'
 import { HowItWorks, type HowItWorksStep } from '@/components/ui/how-it-works'
 import { StaggerTestimonials, type TestimonialItem } from '@/components/ui/stagger-testimonials'
-import PricingTable, { type Plan } from '@/components/ui/modern-pricing-table'
+import PricingTable, { type Plan, type PlanGroup } from '@/components/ui/modern-pricing-table'
 import FindPortalModal from '@/pages/marketing/FindPortalModal'
 import { PortalSpotlight, RecruiterPreview, StudentPreview } from '@/pages/marketing/PortalSpotlight'
 import { recruiterPortalUrl, studentPortalUrl } from '@/lib/tenant'
@@ -131,12 +131,12 @@ const TESTIMONIALS: TestimonialItem[] = [
   },
 ]
 
-// Management hasn't signed off on pricing yet — flip this to true to show the
-// pricing section (and its nav item) once the figures below are approved.
-const SHOW_PRICING = false
+// Set to false to hide the pricing section (and its nav item) again.
+const SHOW_PRICING = true
 
-// PLACEHOLDER pricing — figures and the sales mailto need real decisions.
-const PLANS: Plan[] = [
+// College pricing, confirmed 2026-11-14. Nothing charges these (colleges are
+// billed by agreement, not online checkout).
+const COLLEGE_PLANS: Plan[] = [
   {
     title: 'Starter',
     price: { monthly: 4999, yearly: 47990 },
@@ -181,6 +181,119 @@ const PLANS: Plan[] = [
     ],
     ctaText: 'Contact Sales',
     ctaHref: 'mailto:hello@myplacements.in?subject=MyPlacements%20Enterprise',
+  },
+]
+
+// Student plans. Prices and allowances MUST match backend
+// app/services/entitlements.py (PRICES_INR, FEATURES, ALWAYS_FREE) — checkout
+// charges the backend's figures, not these.
+const STUDENT_PLANS: Plan[] = [
+  {
+    title: 'Free',
+    price: { monthly: 0, yearly: 0 },
+    description: 'Everything you need to start preparing',
+    features: [
+      'Job & internship discovery',
+      'Placement passport',
+      'Mock exams from the question bank',
+      'Drive prep kits',
+      '1 mock interview set & 8 AI answer reviews a month',
+      '1 AI resume review a month',
+    ],
+    ctaText: 'Sign up free',
+    ctaHref: studentPortalUrl('/signup'),
+  },
+  {
+    title: 'Premium',
+    price: { monthly: 149, yearly: 999 },
+    description: 'More AI practice for serious preparation',
+    features: [
+      'Everything in Free',
+      '3 mock interview sets & 30 AI answer reviews a month',
+      '4 evaluated group discussions a month',
+      '4 AI study plans a month',
+      '5 AI resume reviews & 5 skill-gap reports a month',
+    ],
+    ctaText: 'Get Premium',
+    ctaHref: studentPortalUrl('/signup'),
+    isFeatured: true,
+  },
+  {
+    title: 'Gold',
+    price: { monthly: 299, yearly: 1999 },
+    description: 'The most practice, for placement season',
+    features: [
+      'Everything in Premium',
+      '10 mock interview sets & 100 AI answer reviews a month',
+      '10 evaluated group discussions a month',
+      '10 AI study plans & 10 career recommendations a month',
+      '20 AI resume reviews & 20 skill-gap reports a month',
+    ],
+    ctaText: 'Get Gold',
+    ctaHref: studentPortalUrl('/signup'),
+  },
+]
+
+// Recruiter (company) plans. MUST match backend app/services/talent.py
+// (PRICES_INR, PROFILE_VIEWS). Confirmed 2026-11-14.
+const RECRUITER_PLANS: Plan[] = [
+  {
+    title: 'Free',
+    price: { monthly: 0, yearly: 0 },
+    description: 'Try skill-based hiring at no cost',
+    features: [
+      'Search opted-in students by skill',
+      'Open 10 new profiles a month',
+      'Shortlist candidates',
+      'Whole team on one company account',
+      'Opened profiles stay open for your company',
+    ],
+    ctaText: 'Create an account',
+    ctaHref: recruiterPortalUrl('/signup'),
+  },
+  {
+    title: 'Premium',
+    price: { monthly: 2999, yearly: 29999 },
+    description: 'For companies hiring every season',
+    features: [
+      'Everything in Free',
+      'Open 100 new profiles a month',
+    ],
+    ctaText: 'Get Premium',
+    ctaHref: recruiterPortalUrl('/signup'),
+    isFeatured: true,
+  },
+  {
+    title: 'Gold',
+    price: { monthly: 7999, yearly: 79999 },
+    description: 'For high-volume campus hiring',
+    features: [
+      'Everything in Premium',
+      'Open 400 new profiles a month',
+    ],
+    ctaText: 'Get Gold',
+    ctaHref: recruiterPortalUrl('/signup'),
+  },
+]
+
+const PRICING_GROUPS: PlanGroup[] = [
+  {
+    key: 'colleges',
+    label: 'Colleges',
+    note: 'One subscription per college — every officer, student and drive included.',
+    plans: COLLEGE_PLANS,
+  },
+  {
+    key: 'students',
+    label: 'Students',
+    note: 'For students signing up on their own. Allowances reset every month.',
+    plans: STUDENT_PLANS,
+  },
+  {
+    key: 'recruiters',
+    label: 'Recruiters',
+    note: 'Per company, metered by new student profiles opened each month.',
+    plans: RECRUITER_PLANS,
   },
 ]
 
@@ -377,9 +490,9 @@ export default function Landing() {
       {SHOW_PRICING && (
         <PricingTable
           id="pricing"
-          heading="Simple pricing for every college"
-          subheading="One subscription per college — every officer, student and drive included. No per-seat surprises."
-          plans={PLANS}
+          heading="Simple, transparent pricing"
+          subheading="Plans for placement cells, for students preparing on their own, and for companies hiring by skill."
+          groups={PRICING_GROUPS}
         />
       )}
 
