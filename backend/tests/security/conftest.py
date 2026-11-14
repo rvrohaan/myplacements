@@ -58,3 +58,24 @@ def bmsce(db) -> Tenant:
 def platform_admin(db):
     """The one account that crosses tenants by design."""
     return factories.make_user(db, college=None, role=UserRole.SUPER_ADMIN)
+
+
+@pytest.fixture(autouse=True)
+def _ai_ledger_in_test_db(db, monkeypatch):
+    """The AI usage ledger writes in its own session in production. Here it
+    writes into the test's session, so rows are visible and rolled back."""
+    from app.services import ai_usage
+
+    monkeypatch.setattr(ai_usage, "_new_session", lambda: (db, False))
+
+
+@pytest.fixture
+def gold(db, rit):
+    """RIT's student on Gold, for tests about the daily anti-abuse caps: on
+    Free, the monthly plan allowance (often one) would trip first."""
+    from datetime import date
+
+    from app.models.entitlement import GOLD, PlanGrant
+
+    db.add(PlanGrant(student_id=rit.student.id, plan=GOLD, starts_on=date(2000, 1, 1)))
+    db.commit()

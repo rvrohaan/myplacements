@@ -470,7 +470,8 @@ def _apply_round_results(
         appeared_rolls.add(roll)
         if not participant:
             participant = DriveParticipant(
-                drive_id=drive.id, student_id=student.id, status=ParticipantStatus.REGISTERED
+                drive_id=drive.id, student_id=student.id, status=ParticipantStatus.REGISTERED,
+                source="staff",
             )
             db.add(participant)
             db.flush()
@@ -567,7 +568,7 @@ def add_participant(
     ).first()
     if existing:
         raise HTTPException(status_code=400, detail="Student already registered for this drive")
-    participant = DriveParticipant(drive_id=drive_id, student_id=payload.student_id)
+    participant = DriveParticipant(drive_id=drive_id, student_id=payload.student_id, source="staff")
     db.add(participant)
     db.commit()
     db.refresh(participant)

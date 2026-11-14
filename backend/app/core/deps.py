@@ -39,6 +39,20 @@ def get_current_user(
     # subdomain. SUPER_ADMIN is the platform owner and crosses tenants freely.
     if user.role != UserRole.SUPER_ADMIN and college is not None and user.college_id != college.id:
         raise credentials_exception
+    # The student portal (students.myplacements.in) is for students who belong to
+    # no college - and only for them, so a college account's token is no good
+    # there, just as it is no good on another college's host.
+    from app.core.tenant import is_recruiter_host, is_student_host
+
+    if is_student_host(request) and not (user.role == UserRole.STUDENT and user.college_id is None):
+        raise credentials_exception
+    # Likewise the recruiter portal: employers there, and only there.
+    if is_recruiter_host(request) != (user.role == UserRole.EMPLOYER):
+        raise credentials_exception
+    # Attribute any AI calls this request makes (services.ai_usage).
+    from app.services.ai_usage import set_actor
+
+    set_actor(user_id=user.id, college_id=user.college_id)
     return user
 
 
@@ -57,7 +71,11 @@ def get_current_staff(current_user: User = Depends(get_current_user)) -> User:
     under /api/portal and is unaffected; so are /api/auth and /api/notifications,
     which students legitimately use.
     """
-    if current_user.role == UserRole.STUDENT:
+    # An allowlist, not "anyone but a student": a role added later (mentors were
+    # the first) must be let in deliberately, never by default.
+    from app.core.roles import STAFF_ROLES
+
+    if current_user.role not in STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Staff account required")
     return current_user
 
@@ -83,4 +101,17 @@ def get_current_student(
     student = db.query(Student).filter(Student.user_id == current_user.id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student profile not found")
+    return student
+
+
+def get_college_student(student=Depends(get_current_student)):
+    """A student who belongs to a college. For the parts of the portal that
+    only make sense with one - its drives, its mentors, its staff verifying
+    your work. Independent students (students.myplacements.in) get a clear 403
+    rather than a page that quietly shows nothing."""
+    if student.college_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="This comes with a college's placement portal. Your own account has everything else.",
+        )
     return student

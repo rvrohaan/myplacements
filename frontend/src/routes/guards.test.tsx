@@ -14,7 +14,9 @@ import {
   AdminRoute,
   CollegeRoute,
   ConsoleRoute,
+  MentorRoute,
   ProtectedRoute,
+  RecruiterRoute,
   StudentRoute,
   home,
   isApex,
@@ -31,6 +33,8 @@ function renderGuard(guard: React.ReactNode) {
         <Route path="/" element={guard} />
         <Route path="/login" element={<p>login page</p>} />
         <Route path="/portal" element={<p>student portal</p>} />
+        <Route path="/mentor" element={<p>mentor workspace</p>} />
+        <Route path="/recruiter" element={<p>recruiter workspace</p>} />
         <Route path="/dashboard" element={<p>college dashboard</p>} />
         <Route path="/colleges" element={<p>console colleges</p>} />
         <Route path="/people" element={<p>people page</p>} />
@@ -108,6 +112,21 @@ describe('ProtectedRoute', () => {
     signIn(fakeUser({ role: 'student' }))
     renderGuard(<ProtectedRoute>{guarded}</ProtectedRoute>)
     expect(screen.getByText('student portal')).toBeInTheDocument()
+  })
+
+  it('sends a mentor to their workspace', () => {
+    // A mentor is neither staff nor student: an invited alumnus has a real
+    // session, and nothing in the staff app is theirs.
+    signIn(fakeUser({ role: 'mentor' }))
+    renderGuard(<ProtectedRoute>{guarded}</ProtectedRoute>)
+    expect(screen.getByText('mentor workspace')).toBeInTheDocument()
+  })
+
+  it('sends a recruiter to their workspace', () => {
+    // An employer's account: a real session, and nothing in the staff app is theirs.
+    signIn(fakeUser({ role: 'recruiter' }))
+    renderGuard(<ProtectedRoute>{guarded}</ProtectedRoute>)
+    expect(screen.getByText('recruiter workspace')).toBeInTheDocument()
   })
 
   it('diverts to the password reset when one is owed', () => {
@@ -224,5 +243,41 @@ describe('ConsoleRoute', () => {
       const onConsole = host.startsWith('admin.')
       expect(onConsole).toBe(home() === '/colleges')
     }
+  })
+})
+
+describe('MentorRoute', () => {
+  it.each<UserRole>(['mentor', 'student', 'placement_officer'])('opens for a signed-in %s', (role) => {
+    // Mentors hold three kinds of account; the page asks the API whether this
+    // one has a mentor profile.
+    signIn(fakeUser({ role }))
+    renderGuard(<MentorRoute>{guarded}</MentorRoute>)
+    expect(screen.getByText('the guarded page')).toBeInTheDocument()
+  })
+
+  it('sends a visitor with no session to login', () => {
+    renderGuard(<MentorRoute>{guarded}</MentorRoute>)
+    expect(screen.getByText('login page')).toBeInTheDocument()
+  })
+})
+
+describe('RecruiterRoute', () => {
+  it('lets a recruiter in', () => {
+    signIn(fakeUser({ role: 'recruiter' }))
+    renderGuard(<RecruiterRoute>{guarded}</RecruiterRoute>)
+    expect(screen.getByText('the guarded page')).toBeInTheDocument()
+  })
+
+  it('sends staff to their own home', () => {
+    setHost('rit.myplacements.in')
+    signIn(fakeUser({ role: 'placement_officer' }))
+    renderGuard(<RecruiterRoute>{guarded}</RecruiterRoute>)
+    expect(screen.getByText('college dashboard')).toBeInTheDocument()
+  })
+
+  it('sends a student to their portal', () => {
+    signIn(fakeUser({ role: 'student' }))
+    renderGuard(<RecruiterRoute>{guarded}</RecruiterRoute>)
+    expect(screen.getByText('student portal')).toBeInTheDocument()
   })
 })

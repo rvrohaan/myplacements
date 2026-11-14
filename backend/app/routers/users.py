@@ -35,7 +35,8 @@ def list_users(
         q = q.filter(User.role == role)
     else:
         # The People tab manages staff; student profiles live on the Students tab.
-        q = q.filter(User.role != UserRole.STUDENT)
+        # Mentors have their own page under Mentoring.
+        q = q.filter(User.role.notin_([UserRole.STUDENT, UserRole.MENTOR, UserRole.RECRUITER]))
     if search:
         like = f"%{search}%"
         q = q.filter((User.full_name.ilike(like)) | (User.email.ilike(like)))
@@ -57,6 +58,11 @@ def create_user(
         college_id = current_user.college_id
     if college_id is None:
         raise HTTPException(status_code=400, detail="college_id is required")
+    if payload.role == UserRole.MENTOR:
+        # A mentor account without a mentor profile would be a login to nothing.
+        raise HTTPException(status_code=400, detail="Add mentors from the Mentoring page")
+    if payload.role == UserRole.RECRUITER:
+        raise HTTPException(status_code=400, detail="Invite recruiters from their company's page")
     if db.query(User).filter(User.email == payload.email, User.college_id == college_id).first():
         raise HTTPException(status_code=400, detail="Email already registered for this college")
     # With no password in the payload the account gets an unguessable one that

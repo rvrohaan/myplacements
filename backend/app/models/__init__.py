@@ -13,6 +13,18 @@ from app.models.job_lead import JobLead, JobLeadScan, JobPosting
 from app.models.notification import Notification, HIGH, NORMAL, PRIORITIES
 from app.models.insight import DashboardInsight
 from app.models.student_skill import StudentSkill
+from app.models.coach import PracticeAttempt, PrepPlan, PrepKit, CoachUsage
+from app.models.mentoring import Mentor, MentorSession, MentorQuestion, MentorAnswer
+from app.models.recruiter import Recruiter
+from app.models.achievement import Achievement
+from app.models.question_bank import ExamQuestion, ExamSession
+from app.models.progress import ReadinessSnapshot, Reassessment
+from app.models.competency import CompetencyRole
+from app.models.ai_usage import AIUsage
+from app.models.entitlement import PlanGrant
+from app.models.payment import PaymentOrder
+from app.models.hiring import Employer, HiringOrg, ProfileUnlock, ShortlistEntry
+from app.models.tech_radar import TechDevelopment, TechRadarCompany, TechRadarScan
 from app.models.platform_setting import PlatformSetting, get_platform_settings
 
 __all__ = [
@@ -32,4 +44,16 @@ __all__ = [
     "PlatformSetting", "get_platform_settings",
     "DashboardInsight",
     "StudentSkill",
+    "PracticeAttempt", "PrepPlan", "PrepKit", "CoachUsage",
+    "Mentor", "MentorSession", "MentorQuestion", "MentorAnswer",
+    "Recruiter",
+    "Achievement",
+    "ExamQuestion", "ExamSession",
+    "ReadinessSnapshot", "Reassessment",
+    "CompetencyRole",
+    "AIUsage",
+    "PlanGrant",
+    "PaymentOrder",
+    "HiringOrg", "Employer", "ProfileUnlock", "ShortlistEntry",
+    "TechRadarScan", "TechRadarCompany", "TechDevelopment",
 ]

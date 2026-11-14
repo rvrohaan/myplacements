@@ -21,6 +21,9 @@ export type UserRole =
   | 'placement_officer'
   | 'department_coordinator'
   | 'student'
+  | 'mentor'
+  | 'recruiter'
+  | 'employer'
 
 export interface User {
   id: number
@@ -208,6 +211,8 @@ export interface Student {
   roll_number: string
   branch: string
   batch_year: number
+  programme?: string | null
+  semester?: number | null
   cgpa?: number
   backlogs: number
   skills?: string
@@ -250,6 +255,35 @@ export interface ExamQuestionItem {
   options: string[]
   correct_index: number
   explanation: string
+}
+
+/** A question on a server-marked paper. The answer fields arrive only once the
+ *  student has committed to an option. */
+export interface ExamPaperQuestion {
+  position: number
+  category: string
+  question: string
+  options: string[]
+  chosen?: number
+  correct_index?: number
+  explanation?: string | null
+}
+
+export interface ExamPaper {
+  session_id: number
+  job_role: string | null
+  company_id: number | null
+  questions: ExamPaperQuestion[]
+  finished: boolean
+}
+
+export interface ExamAnswerResult {
+  position: number
+  chosen: number
+  correct: boolean
+  correct_index: number
+  explanation: string | null
+  result: { attempt_id: number; score: number; by_category: Record<string, [number, number]> } | null
 }
 
 export interface StudentDrive {
@@ -330,6 +364,9 @@ export interface Participant {
   rejection_reason?: string
   resume_url?: string
   registered_at: string
+  /** How the row came to exist: applied, added by staff, or a recruiter's pick. */
+  source?: 'student' | 'staff' | 'recruiter' | null
+  shortlisted_at?: string | null
   student_name?: string
   roll_number?: string
   branch?: string
@@ -1239,4 +1276,814 @@ export interface OfficerWorkload {
   idle_officers: number
   unassigned_companies: number
   weights: Record<string, number>
+}
+
+// --- Student placement coach (portal) ---------------------------------------
+
+export interface CareerTarget {
+  role: string
+  skills: string[]
+  /** Set when the target is one employer's role (Target an Employer). */
+  company_id?: number
+  company?: string
+  role_id?: number
+}
+
+export interface CareerRecommendation {
+  role: string
+  fit: string
+  description: string
+  required_skills: string[]
+  skill_gaps: string[]
+  salary_range_lpa: [number, number] | null
+  employers: string[]
+  plan: { d30: string; d60: string; d90: string }
+}
+
+export interface CareerProfile {
+  targets: CareerTarget[]
+  career_goal?: string | null
+  interests?: string | null
+  expected_ctc?: number | null
+  location_preference?: string | null
+  higher_studies_plan: boolean
+  recommendations: CareerRecommendation[]
+  recommended_at?: string | null
+  catalogue_roles: string[]
+}
+
+export type ReadinessBand = 'ready' | 'almost' | 'building' | 'not_assessed'
+
+export interface ReadinessComponent {
+  key: string
+  label: string
+  weight: number
+  score: number | null
+  evidence: string
+  action: string
+}
+
+export interface RoleReadiness {
+  role: string
+  score: number | null
+  band: ReadinessBand
+  coverage: number
+  requirements_source: string
+  components: ReadinessComponent[]
+  matched_skills: { requirement: string; skill: string; source: string }[]
+  missing_skills: string[]
+  next_actions: { key: string; label: string; action: string }[]
+}
+
+export interface PlanTask {
+  id: string
+  area: string
+  title: string
+  detail: string
+  minutes: number
+}
+
+export interface PlanDay {
+  day: number
+  focus: string
+  tasks: PlanTask[]
+}
+
+export interface PrepPlan {
+  id: number
+  kind: 'roadmap' | 'recovery'
+  title: string
+  summary?: string | null
+  target_role?: string | null
+  participant_id?: number | null
+  start_date: string
+  day_number: number
+  finished: boolean
+  days: PlanDay[]
+  completed: string[]
+  progress: { done: number; total: number }
+  extra?: {
+    probable_reasons?: string[]
+    competencies?: string[]
+    resources?: { title: string; why: string }[]
+    next_drives?: { drive_id: number; company_name?: string; job_role: string; drive_date?: string; readiness: number | null }[]
+    stage_reached?: string
+    readiness_at_start?: number | null
+  } | null
+}
+
+export interface TodayTask extends PlanTask {
+  plan_id: number
+  plan_kind: 'roadmap' | 'recovery'
+  plan_title: string
+  day: number
+  focus?: string
+  done: boolean
+}
+
+export interface TodayView {
+  date: string
+  /** Retakes due within two days, or overdue. */
+  reassessments_due?: Reassessment[]
+  /** New TechRadar items at companies the student is aiming at. */
+  tech_news?: TechDevelopment[]
+  tasks: TodayTask[]
+  minutes: number
+  streak: number
+  done_this_week: number
+  done_last_week: number
+  has_plan: boolean
+}
+
+export interface InterviewEvaluation {
+  scores: { content: number; clarity: number; confidence: number; examples: number; technical: number }
+  overall: number
+  strengths: string[]
+  improvements: string[]
+  better_answer: string
+  /** Present for a spoken answer: pace and fillers, counted by the server. */
+  delivery?: DeliveryMetrics | null
+}
+
+export interface PrepKitContent {
+  company_profile?: string
+  role_profile?: string
+  stages?: { name: string; what_to_expect: string }[]
+  interview_patterns?: string[]
+  technical_topics?: string[]
+  aptitude_areas?: string[]
+  hr_questions?: string[]
+  final_three_days?: { day: number; tasks: string[] }[]
+}
+
+export interface PrepKitView {
+  drive: {
+    id: number
+    company_id: number
+    company_name?: string
+    job_role: string
+    drive_date?: string
+    mode?: string
+    ctc_offered?: number
+    location?: string
+    registration_deadline?: string
+    status: string
+    rounds: string[]
+  }
+  applied: boolean
+  eligibility: { label: string; ok: boolean; detail: string }[]
+  readiness: RoleReadiness
+  kit: PrepKitContent | null
+}
+
+export interface StudentApplication {
+  id: number
+  drive_id: number
+  company_name?: string
+  job_role: string
+  drive_date?: string
+  drive_status: string
+  status: string
+  stage_index: number
+  stage: string
+  outcome: 'active' | 'selected' | 'rejected' | 'withdrawn'
+  rejection_reason?: string | null
+  registered_at: string
+  rounds: { name: string; appeared: boolean | null; passed: boolean | null }[]
+  offer: { ctc?: number; status: string; role?: string } | null
+  recovery_plan_id: number | null
+}
+
+export interface ApplicationsView {
+  stages: string[]
+  counts: Record<string, number>
+  applications: StudentApplication[]
+}
+
+export type PassportLevel = 'verified' | 'college' | 'assessed' | 'self'
+
+/** A project, internship or certification on a passport, with how it is backed. */
+export interface PassportItem {
+  title: string
+  organisation?: string | null
+  kind?: AchievementKind
+  url?: string | null
+  skills?: string[]
+  level: PassportLevel
+  verified_on?: string | null
+}
+
+export interface PassportData {
+  name?: string
+  branch: string
+  batch_year: number
+  college?: string | null
+  academics: { cgpa: number; no_backlogs: boolean } | null
+  skills: { label: string; level: PassportLevel; evidence: string | null }[]
+  training: { module: string; category?: string | null; attendance: number | null; score: number | null; completed_at: string | null }[]
+  training_attendance: number | null
+  interview_practice: { answers: number; average: number; last_at: string } | null
+  /** Mock exams marked on the server only; older browser-marked ones are left off. */
+  mock_exams?: { papers: number; average: number; last_at: string } | null
+  projects: PassportItem[]
+  internships: PassportItem[]
+  certifications: PassportItem[]
+  interests: string[]
+  links: { linkedin?: string; github?: string; resume?: string }
+  updated_at?: string | null
+}
+
+export interface PassportSettings {
+  show_cgpa: boolean
+  show_links: boolean
+  show_resume: boolean
+}
+
+export interface MyPassport {
+  enabled: boolean
+  token: string | null
+  views: number
+  settings: PassportSettings
+  preview: PassportData
+}
+
+export interface StudentOffer {
+  id: number
+  company_name?: string | null
+  role?: string | null
+  ctc?: number | null
+  location?: string | null
+  joining_date?: string | null
+  status: string
+  is_dream_offer: boolean
+  highest_ctc: boolean
+  meets_expected_ctc: boolean | null
+  preferred_location: boolean | null
+  sector?: string | null
+}
+
+export interface ReadinessAnalytics {
+  role: string | null
+  scope: 'officer' | 'college'
+  roles: string[]
+  headline: {
+    students: number
+    scored: number
+    no_target: number
+    median: number | null
+    ready: number
+    almost: number
+    building: number
+    not_assessed: number
+  }
+  histogram: { bucket: string; students: number }[]
+  components: { key: string; label: string; weight: number; assessed_share: number; average: number | null }[]
+  missing_skills: { skill: string; students: number; share: number }[]
+  by_branch: { branch: string; students: number; average: number }[]
+  engagement: { with_target: number; active_plans: number; practised_7d: number; tasks_done_7d: number }
+  attention: {
+    student_id: number
+    name?: string
+    roll_number: string
+    branch: string
+    role: string
+    score: number
+    coverage: number
+    next_action: string | null
+  }[]
+}
+
+// --- Mentoring --------------------------------------------------------------
+
+export type MentorKind = 'alumni' | 'industry' | 'senior' | 'faculty'
+
+export interface MentorProfile {
+  id: number
+  name?: string
+  kind: MentorKind
+  company?: string | null
+  designation?: string | null
+  graduation_year?: number | null
+  branch?: string | null
+  expertise: string[]
+  groups: string[]
+  bio?: string | null
+  linkedin_url?: string | null
+  availability?: string | null
+  sessions: number
+  rating: number | null
+  full: boolean | null
+}
+
+export interface DirectoryMentor extends MentorProfile {
+  match: number
+  reasons: string[]
+  /** The student already has an open request or session with this mentor. */
+  requested: boolean
+}
+
+export type SessionStatus = 'requested' | 'scheduled' | 'completed' | 'declined' | 'cancelled' | 'no_show'
+
+export interface MentoringSession {
+  id: number
+  topic: string
+  message: string
+  preferred_times?: string | null
+  status: SessionStatus
+  scheduled_at?: string | null
+  duration_minutes: number
+  meeting_link?: string | null
+  mentor_note?: string | null
+  rating?: number | null
+  feedback?: string | null
+  created_at: string
+  updated_at: string
+  mentor?: MentorProfile
+  student?: { id: number; name?: string; branch: string; batch_year: number; targets: string[]; passport_path: string | null }
+}
+
+export interface MentorQuestionItem {
+  id: number
+  group: string
+  title: string
+  body?: string | null
+  asked_by?: string | null
+  anonymous: boolean
+  mine: boolean
+  answered_by_me?: boolean
+  created_at: string
+  answers: {
+    id: number
+    body: string
+    created_at: string
+    mentor: { id: number; name?: string; kind: MentorKind; company?: string | null; designation?: string | null } | null
+  }[]
+}
+
+export interface MentorMe extends MentorProfile {
+  status: 'active' | 'paused'
+  weekly_capacity: number
+  email?: string
+  account_role?: UserRole
+  waiting_requests: number
+  unanswered_in_my_groups: number
+  all_groups: string[]
+}
+
+export interface StaffMentor extends MentorProfile {
+  status: 'pending' | 'active' | 'paused' | 'declined'
+  weekly_capacity: number
+  email?: string | null
+  account_role?: UserRole
+  invite_pending: boolean
+  open_sessions: number
+  created_at: string
+}
+
+// --- Interview studio --------------------------------------------------------
+
+export interface DeliveryMetrics {
+  duration_seconds: number
+  words: number
+  wpm: number
+  pace: 'slow' | 'good' | 'fast'
+  fillers: Record<string, number>
+  filler_count: number
+  fillers_per_100_words: number
+  score: number
+  tips: string[]
+}
+
+export interface GDLine {
+  speaker: string
+  text: string
+}
+
+export interface GDEvaluation {
+  scores: {
+    initiation: number
+    content: number
+    building_on_others: number
+    clarity: number
+    confidence: number
+    leadership: number
+  }
+  overall: number
+  summary: string
+  strengths: string[]
+  improvements: string[]
+  better_line: string
+}
+
+// --- Recruiter access ----------------------------------------------------------
+
+export interface RecruiterAccount {
+  id: number
+  company_id: number
+  name?: string
+  email?: string
+  designation?: string | null
+  is_active: boolean
+  invite_pending: boolean
+  last_seen_at?: string | null
+  created_at: string
+}
+
+export interface RecruiterDrive {
+  id: number
+  job_role: string
+  drive_date?: string | null
+  status: string
+  mode?: string | null
+  location?: string | null
+  ctc_offered?: number | null
+  min_cgpa?: number | null
+  max_backlogs?: number | null
+  eligible_branches?: string | null
+  open: boolean
+  eligible: number | null
+  applied: number
+  shortlisted: number
+}
+
+export interface Candidate {
+  student_id: number
+  name?: string
+  branch: string
+  batch_year: number
+  cgpa?: number | null
+  backlogs: number
+  skill_match: number | null
+  matched: string[]
+  missing: string[]
+  skills: string[]
+  verified_skills: number
+  projects: number
+  internships: number
+  has_resume: boolean
+  applied: boolean
+  status: ParticipantStatus | null
+  shortlisted: boolean
+}
+
+export interface CandidateProfile extends PassportData {
+  student_id: number
+  status: ParticipantStatus | null
+  applied: boolean
+  skill_fit: {
+    score: number | null
+    matched: { requirement: string; skill: string; source: string }[]
+    missing: string[]
+    evidence: string
+  }
+}
+
+export type AchievementKind = 'project' | 'internship' | 'certification' | 'competition' | 'publication'
+export type AchievementStatus = 'unreviewed' | 'pending' | 'verified' | 'rejected'
+
+export interface Achievement {
+  id: number
+  kind: AchievementKind
+  title: string
+  organisation: string | null
+  description: string | null
+  skills: string[]
+  url: string | null
+  start_date: string | null
+  end_date: string | null
+  /** Who added it: the student, the placement office, or the old free-text field. */
+  source: 'student' | 'officer' | 'import'
+  status: AchievementStatus
+  submitted_at: string | null
+  reviewed_at: string | null
+  reviewer_name: string | null
+  review_note: string | null
+  /** False for an office entry, which the student cannot change. */
+  editable: boolean
+}
+
+export interface AchievementForReview extends Achievement {
+  student: { id: number; name: string | null; roll_number: string; branch: string; batch_year: number }
+}
+
+/** A retest the coach booked: a weak exam section, or a company's paper after a rejection. */
+export interface Reassessment {
+  id: number
+  kind: 'exam_section' | 'recovery'
+  /** The exam section, or "Overall" for a whole paper. */
+  topic: string
+  company_id: number | null
+  company?: string | null
+  job_role: string | null
+  baseline: number | null
+  result: number | null
+  change: number | null
+  due_on: string
+  status: 'open' | 'done'
+  overdue: boolean
+  completed_at: string | null
+  plan_id: number | null
+}
+
+export interface ProgressView {
+  roles: { role: string; points: { day: string; score: number | null; components: Record<string, number | null> }[] }[]
+  sections: { topic: string; points: { at: string; pct: number; questions: number }[] }[]
+  papers: { id: number; at: string; score: number; job_role: string | null; company_id: number | null }[]
+  reassessments: { open: Reassessment[]; done: Reassessment[] }
+}
+
+export interface FrameworkRequirement {
+  label: string
+  aliases: string[]
+  weight: number
+}
+
+/** A role in the college's competency framework. */
+export interface FrameworkRole {
+  /** Null for a standard role the college has not changed. */
+  id: number | null
+  name: string
+  source: 'standard' | 'customised' | 'college'
+  active: boolean
+  programmes: string[]
+  title_keywords: string[]
+  requirements: FrameworkRequirement[]
+  /** The platform's version, for a standard role; null for a college role. */
+  standard_requirements: FrameworkRequirement[] | null
+}
+
+export interface FrameworkView {
+  roles: FrameworkRole[]
+  programmes: string[]
+  can_edit: boolean
+}
+
+export interface EmployerOption {
+  id: number
+  name: string
+  sector: string | null
+  location: string | null
+  roles: { id: number; title: string; role_type: string; ctc_min: number | null; ctc_max: number | null; skills: string[] }[]
+}
+
+/** Working back from one employer's role to what the student should do next. */
+export interface EmployerGap {
+  /** id is null for an employer typed in by name (students with no college). */
+  company: { id: number | null; name: string; sector: string | null; hiring_pattern: string | null; location: string | null }
+  role: { id: number | null; title: string; ctc_min: number | null; ctc_max: number | null; posting_url: string | null }
+  requirements_source: string
+  readiness: { score: number | null; band: ReadinessBand; coverage: number; components: RoleReadiness['components'] }
+  have: { requirement: string; skill: string; backing: string; verified: boolean }[]
+  gaps: string[]
+  eligibility: { label: string; ok: boolean; detail: string }[]
+  papers: { role: { score: number; at: string } | null; general: { score: number; at: string } | null }
+  retakes: { id: number; topic: string; due_on: string; baseline: number | null }[]
+  drives: { id: number; job_role: string; drive_date: string | null }[]
+  next_steps: { kind: 'eligibility' | 'learn' | 'project' | 'verify' | 'retake' | 'paper' | 'drive'; title: string; detail: string; drive_id?: number }[]
+}
+
+export interface Money {
+  usd: number
+  inr: number
+}
+
+export interface UsageGroup extends Money {
+  key: string | number | null
+  name?: string
+  calls: number
+  input_tokens: number
+  output_tokens: number
+}
+
+/** AI spend from the usage ledger, for the platform owner. */
+export interface AIUsageReport {
+  days: number
+  usd_inr: number
+  calls: number
+  total: Money
+  active_users: number
+  per_active_user: Money
+  by_feature: UsageGroup[]
+  by_model: UsageGroup[]
+  by_college: UsageGroup[]
+  by_day: ({ day: string } & Money)[]
+}
+
+export type PlanKey = 'free' | 'premium' | 'gold'
+
+/** The student's plan and this month's use of each metered feature. */
+export interface Subscription {
+  plan: PlanKey
+  label: string
+  /** Where the plan comes from: their own grant, their college's, or neither (Free). */
+  source: 'personal' | 'college' | null
+  ends_on: string | null
+  resets_on: string
+  features: { key: string; label: string; used: number; limit: number }[]
+  plans: { plan: PlanKey; label: string; price_inr: { year: number; month: number }; allowances: Record<string, number> }[]
+  always_free: string[]
+  /** What can be bought online now; a plan with a reason can't be. */
+  checkout: {
+    enabled: boolean
+    plans: Record<'premium' | 'gold', { reason: string | null; starts_on: string | null }>
+  }
+  purchases: { order_id: string; plan: PlanKey; period: BillingPeriod; amount_inr: number; paid_at: string | null }[]
+}
+
+export type BillingPeriod = 'month' | 'year'
+
+export interface CheckoutSession {
+  order_id: string
+  payment_session_id: string
+  mode: 'sandbox' | 'production'
+  plan: PlanKey
+  period: BillingPeriod
+  amount_inr: number
+}
+
+export interface PlanGrantRow {
+  id: number
+  plan: PlanKey
+  scope: 'student' | 'college' | 'company'
+  /** A recruiter company's plan (recruiters.*). */
+  company: { id: number; name: string } | null
+  college: { id: number; name: string } | null
+  student: { id: number; name: string | null; roll_number: string } | null
+  starts_on: string
+  ends_on: string | null
+  note: string | null
+  source: string
+  active: boolean
+  revoked_at: string | null
+  created_at: string
+}
+
+// --- Open recruiter portal (recruiters.*) ------------------------------------
+
+export type SkillLevel = 'verified' | 'college' | 'self'
+export type OrgStatus = 'pending' | 'approved' | 'rejected' | 'suspended'
+
+export interface HiringOrgInfo {
+  id: number
+  name: string
+  email_domain: string
+  website: string | null
+  status: OrgStatus
+  review_note: string | null
+  approved: boolean
+}
+
+export interface TalentPlan {
+  plan: PlanKey
+  label: string
+  ends_on: string | null
+  views: { used: number; limit: number }
+  resets_on: string
+  plans: { plan: PlanKey; label: string; price_inr: { year: number; month: number }; profile_views: number }[]
+  checkout: Subscription['checkout']
+  purchases: Subscription['purchases']
+}
+
+export interface EmployerAccount {
+  name: string
+  email: string
+  job_title: string | null
+  org: HiringOrgInfo
+  colleagues: number
+  plan: TalentPlan
+}
+
+export interface TalentCard {
+  id: number
+  /** Only once the company has opened the profile. */
+  name: string | null
+  programme: string | null
+  branch: string
+  graduation_year: number
+  college: string | null
+  skills: { label: string; level: SkillLevel }[]
+  skill_count: number
+  verified_skills: number
+  /** 0-100 against the skills searched for; null with no skills searched. */
+  match: number | null
+  matched: string[]
+  missing: string[]
+  has_resume: boolean
+  unlocked: boolean
+  shortlisted: boolean
+}
+
+/** A full profile, opened by a company: the passport, plus email and resume. */
+export interface TalentProfile extends PassportData {
+  id: number
+  email: string | null
+  programme: string | null
+  shortlisted: boolean
+  note: string | null
+}
+
+export interface TalentShortlistEntry {
+  student_id: number
+  available: boolean
+  name: string | null
+  programme: string | null
+  branch: string | null
+  graduation_year: number | null
+  note: string | null
+  added_at: string
+}
+
+export interface MyVisibility {
+  open: boolean
+  allowed: boolean
+  since: string | null
+  has_resume: boolean
+  viewed_by: { company: string; at: string }[]
+}
+
+export interface EmployerOrgRow extends HiringOrgInfo {
+  created_at: string
+  reviewed_at: string | null
+  people: { name: string; email: string; job_title: string | null; confirmed: boolean }[]
+  profiles_opened: number
+  plan: PlanKey
+}
+
+// --- Curriculum-gap report -----------------------------------------------------
+
+export type GapStanding = 'verified' | 'college' | 'self' | 'missing'
+
+export interface CurriculumGapRow {
+  skill: string
+  /** Distinct companies asking for it. */
+  companies: number
+  company_names: string[]
+  roles: number
+  counts: Record<GapStanding, number>
+  pct: Record<GapStanding, number>
+  gap_score: number
+}
+
+export interface CurriculumGapReport {
+  cohort: { students: number; batch_year: number | null; branch: string | null; programme: string | null }
+  demand: { companies: number; skills: number; since: string }
+  skills: CurriculumGapRow[]
+  by_branch: { skills: string[]; rows: { branch: string; students: number; missing_pct: number[] }[] }
+  filters: { batch_years: number[]; branches: string[]; programmes: string[] }
+  /** A department coordinator's own department, which they can't change. */
+  locked_branch: string | null
+}
+
+// --- TechRadar -----------------------------------------------------------------
+
+export interface TechDevelopment {
+  id: number
+  company: string
+  title: string
+  summary: string | null
+  source_url: string
+  source_name: string | null
+  source_type: 'engineering_blog' | 'newsroom' | 'docs' | 'open_source' | 'careers' | null
+  published_on: string | null
+  retrieved_at: string
+  concepts: string[]
+  skills: string[]
+  maturity: 'research' | 'pilot' | 'production' | 'announced' | null
+  suggested_project: string | null
+  hidden: boolean
+}
+
+export interface CompanyTechRadar {
+  company: string
+  tech_stack: string | null
+  careers_url: string | null
+  engineering_blog_url: string | null
+  last_read: string | null
+  developments: TechDevelopment[]
+  schedule_enabled: boolean
+}
+
+export interface TechRadarScanRow {
+  id: number
+  week: string
+  status: string
+  error: string | null
+  started_at: string
+  finished_at: string | null
+  companies: number | null
+  found: number | null
+  new_count: number | null
+  manual: boolean
+}
+
+export interface PlatformTechRadar {
+  schedule_enabled: boolean
+  schedule: { weekday: number; hour: number }
+  budget: { companies_per_scan: number; refresh_days: number }
+  followed: number
+  read: number
+  due_next: string[]
+  running: TechRadarScanRow | null
+  scans: TechRadarScanRow[]
+  recent: TechDevelopment[]
 }

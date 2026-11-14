@@ -152,6 +152,12 @@ class DriveParticipant(Base):
     # Resume the student submitted with this application (snapshot of their
     # profile resume at apply time).
     resume_url = Column(String, nullable=True)
+    # How the row came to exist: "student" (applied), "staff" (added by the
+    # placement cell) or "recruiter" (shortlisted by the company without having
+    # applied). NULL on rows from before this was recorded.
+    source = Column(String(16), nullable=True)
+    shortlisted_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    shortlisted_at = Column(DateTime, nullable=True)
     registered_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.models.student import PlacementStatus, RiskCategory
 
@@ -10,6 +10,8 @@ class StudentBase(BaseModel):
     roll_number: str
     branch: str
     batch_year: int
+    programme: Optional[str] = Field(default=None, max_length=80)
+    semester: Optional[int] = Field(default=None, ge=1, le=10)
     cgpa: Optional[float] = None
     backlogs: int = 0
     skills: Optional[str] = None
@@ -37,6 +39,8 @@ class StudentUpdate(BaseModel):
     roll_number: Optional[str] = None
     branch: Optional[str] = None
     batch_year: Optional[int] = None
+    programme: Optional[str] = Field(default=None, max_length=80)
+    semester: Optional[int] = Field(default=None, ge=1, le=10)
     cgpa: Optional[float] = None
     backlogs: Optional[int] = None
     skills: Optional[str] = None
@@ -63,6 +67,9 @@ class StudentFilterOptions(BaseModel):
 
 
 class StudentOut(StudentBase):
+    #: Optional on the way out: a student who signed up on their own has no
+    #: college, and so no roll number. Still required when a college adds one.
+    roll_number: Optional[str] = None
     id: int
     user_id: int
     full_name: Optional[str] = None

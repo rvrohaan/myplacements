@@ -83,7 +83,7 @@ def test_a_student_of_another_college_is_refused(make_client, auth, rit, bmsce):
 # Public in the dependency sense: cron sends no bearer token. Their guard is the
 # CRON_TOKEN shared secret, checked inside the handler.
 
-CRON_PATHS = ["/api/daily-updates/cron/run", "/api/job-leads/cron/run"]
+CRON_PATHS = ["/api/daily-updates/cron/run", "/api/job-leads/cron/run", "/api/tech-radar/cron/run"]
 
 
 @pytest.mark.parametrize("path", CRON_PATHS)

@@ -226,6 +226,9 @@ class CompanyBase(BaseModel):
     salary_min: Optional[float] = None
     salary_max: Optional[float] = None
     notes: Optional[str] = None
+    tech_stack: Optional[str] = None
+    careers_url: Optional[str] = None
+    engineering_blog_url: Optional[str] = None
 
 
 class CompanyCreate(CompanyBase):

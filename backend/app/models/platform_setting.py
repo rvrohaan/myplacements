@@ -32,6 +32,9 @@ class PlatformSetting(Base):
     # an unattended scan costs real credit every day, so it has to be switched on
     # deliberately rather than arriving switched on with a deploy.
     job_scan_schedule_enabled = Column(Boolean, nullable=False, default=False)
+    # Whether the scheduler runs the weekly TechRadar scan. Off by default for
+    # the same reason.
+    tech_radar_schedule_enabled = Column(Boolean, nullable=False, default=False)
 
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)

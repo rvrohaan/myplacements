@@ -63,8 +63,24 @@ def grouped(db: Session, student_id: int) -> list[dict]:
     the skill is treated - but the rest travel with it rather than being
     collapsed away, so "trained and self-declared" stays visible.
     """
+    return _group(rows_for(db, student_id))
+
+
+def grouped_many(db: Session, student_ids: list[int]) -> dict[int, list[dict]]:
+    """:func:`grouped` for a whole cohort in one query."""
+    by_student: dict[int, list[StudentSkill]] = {sid: [] for sid in student_ids}
+    if student_ids:
+        for r in db.query(StudentSkill).filter(StudentSkill.student_id.in_(student_ids)):
+            by_student[r.student_id].append(r)
+    return {
+        sid: _group(sorted(rows, key=lambda r: (TRUST.get(r.source, 9), r.skill)))
+        for sid, rows in by_student.items()
+    }
+
+
+def _group(rows: list[StudentSkill]) -> list[dict]:
     out: dict[str, dict] = {}
-    for r in rows_for(db, student_id):
+    for r in rows:
         entry = out.setdefault(r.skill, {
             "skill": r.skill, "label": r.label or r.skill, "sources": [],
         })

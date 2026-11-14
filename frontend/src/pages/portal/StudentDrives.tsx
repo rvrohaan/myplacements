@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Briefcase, CalendarDays, MapPin, IndianRupee, Check, FileText } from 'lucide-react'
+import { Briefcase, CalendarDays, MapPin, IndianRupee, Check, FileText, BookOpen } from 'lucide-react'
 import api from '@/lib/api'
 import type { StudentDrive, Student } from '@/types'
 import { formatDate, formatCTC } from '@/lib/utils'
@@ -98,6 +98,12 @@ export default function StudentDrives() {
                   <div className="text-orange-600">Apply by {formatDate(d.registration_deadline)}</div>
                 )}
               </div>
+              <Link
+                to={`/portal/drives/${d.id}/kit`}
+                className="flex items-center justify-center gap-1.5 border border-primary-200 text-primary-700 hover:bg-primary-50 text-sm font-medium py-2 rounded-lg"
+              >
+                <BookOpen className="w-4 h-4" /> Prep kit & readiness
+              </Link>
               {d.applied ? (
                 <span className="flex items-center justify-center gap-1.5 text-sm font-medium text-green-700 bg-green-50 rounded-lg py-2">
                   <Check className="w-4 h-4" /> Applied

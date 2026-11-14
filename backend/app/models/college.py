@@ -28,4 +28,11 @@ class College(Base):
     # services and core mechanical, B.Tech freshers") - it is the only lever a
     # college has over what the scan looks for.
     job_scan_enabled = Column(Boolean, default=True)
+
+    # --- Open recruiter portal ----------------------------------------------
+    # Whether this college's students may make themselves findable by employers
+    # on recruiters.myplacements.in. Off by default: the college's own drives
+    # are its placement process, and opening its students to outside search is
+    # its call. Each student still opts in for themselves.
+    allow_open_recruiters = Column(Boolean, nullable=False, default=False)
     job_scan_focus = Column(String, nullable=True)

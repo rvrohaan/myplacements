@@ -10,6 +10,9 @@ interface AuthState {
   studentLogin: (rollNumber: string, password: string) => Promise<User>
   resetPassword: (newPassword: string) => Promise<void>
   acceptInvite: (token: string, password: string) => Promise<User>
+  /** Confirming an independent student's email signs them straight in. */
+  /** Confirm a self-sign-up: a student's (default) or an employer's. */
+  verifyEmail: (token: string, kind?: 'student' | 'employer') => Promise<User>
   logout: () => void
   isAuthenticated: () => boolean
   mustResetPassword: () => boolean
@@ -41,6 +44,12 @@ export const useAuthStore = create<AuthState>()(
         const { data } = await api.post(`/auth/invite/${encodeURIComponent(token)}/accept`, {
           new_password: password,
         })
+        localStorage.setItem('token', data.access_token)
+        set({ user: data.user, token: data.access_token })
+        return data.user as User
+      },
+      verifyEmail: async (token, kind = 'student') => {
+        const { data } = await api.post(`/auth/${kind}/verify`, { token })
         localStorage.setItem('token', data.access_token)
         set({ user: data.user, token: data.access_token })
         return data.user as User

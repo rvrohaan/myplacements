@@ -27,7 +27,7 @@ from typing import Iterable, Optional
 from sqlalchemy.orm import Session
 
 from app.core.links import tenant_url
-from app.core.roles import LEADERSHIP_ROLES, STAFF_ROLES
+from app.core.roles import FILER_ROLES, LEADERSHIP_ROLES, STAFF_ROLES
 from app.models.college import College
 from app.models.notification import HIGH, NORMAL, Notification
 from app.models.officer import CompanyAssignment, PlacementOfficer
@@ -45,6 +45,7 @@ NOTIFICATION_TYPES = frozenset(
         "drive.rescheduled",
         "drive.cancelled",
         "drive.application",
+        "drive.recruiter_shortlist",
         "drive.round_results",
         "drive.selections",
         "drive.offer",
@@ -62,6 +63,7 @@ NOTIFICATION_TYPES = frozenset(
         "daily_update.reminder",
         "daily_update.digest_ready",
         "followup.due",
+        "achievement.submitted",
     }
 )
 
@@ -243,8 +245,9 @@ def notify(
         # Nobody needs telling what they just did themselves.
         if user.id == actor_id:
             continue
-        # Staff-only for now; the student portal has its own surfaces.
-        if user.role == UserRole.STUDENT:
+        # Staff-only for now; the student portal and the mentor inbox have
+        # their own surfaces.
+        if user.role in (UserRole.STUDENT, UserRole.MENTOR, UserRole.RECRUITER):
             continue
         # Dedupe: leadership and the owning officer frequently overlap.
         targets[user.id] = user
@@ -421,6 +424,28 @@ def drive_application(db: Session, *, drive, student_name: Optional[str]) -> int
         entity_id=drive.id,
         group_key=f"drive.application:{drive.id}",
         group_title=f"{{count}} new applications for {_drive_label(drive)}",
+        meta={"count": 1},
+    )
+
+
+@_never_fails
+def recruiter_shortlisted(db: Session, *, drive, recruiter_name: Optional[str], added: int, actor) -> int:
+    """The company's recruiter shortlisted students. One coalesced row per
+    drive, however many batches they shortlist in."""
+    who = recruiter_name or "The recruiter"
+    return notify(
+        db,
+        type="drive.recruiter_shortlist",
+        recipients=_drive_audience(db, drive),
+        college_id=drive.college_id,
+        actor=actor,
+        title=f"{who} shortlisted {added} student{'s' if added != 1 else ''} for {_drive_label(drive)}",
+        body="Shortlisted from the eligible list in recruiter access. Some may not have applied themselves.",
+        link=f"/drives/{drive.id}",
+        entity_type="drive",
+        entity_id=drive.id,
+        group_key=f"drive.recruiter_shortlist:{drive.id}",
+        group_title=f"{who} updated the shortlist for {_drive_label(drive)} ({{count}} times)",
         meta={"count": 1},
     )
 
@@ -729,5 +754,25 @@ def followups_due(
         group_title="{count} HR follow-ups to chase",
         # The daily digest and this reminder would otherwise both mail the same
         # officer about the same backlog on the same morning.
+        email=False,
+    )
+
+
+@_never_fails
+def achievement_submitted(db: Session, *, student) -> int:
+    """A student asked for an achievement to be verified. Goes to the people who
+    do the checking - officers and department coordinators - folded into one row
+    per college while a batch of requests comes in, and never emailed."""
+    return notify(
+        db,
+        type="achievement.submitted",
+        recipients=staff_of(db, student.college_id, FILER_ROLES),
+        college_id=student.college_id,
+        title=f"{student.full_name or 'A student'} asked for an achievement to be verified",
+        link="/evidence",
+        entity_type="student",
+        entity_id=student.id,
+        group_key=f"achievement.submitted:{student.college_id}",
+        group_title="{count} achievements are waiting to be verified",
         email=False,
     )

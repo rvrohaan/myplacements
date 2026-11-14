@@ -67,6 +67,17 @@ def resolve_subdomain(request: Request) -> str | None:
     return slug
 
 
+def is_student_host(request: Request) -> bool:
+    """True on the independent-student portal (students.myplacements.in), where
+    students who belong to no college sign up and sign in."""
+    return resolve_subdomain(request) == settings.STUDENT_SUBDOMAIN
+
+
+def is_recruiter_host(request: Request) -> bool:
+    """The open recruiter portal (recruiters.myplacements.in)."""
+    return resolve_subdomain(request) == settings.RECRUITER_SUBDOMAIN
+
+
 def is_admin_host(request: Request) -> bool:
     """True when the request targets the platform console (admin.myplacements.in)."""
     return resolve_subdomain(request) == settings.ADMIN_SUBDOMAIN

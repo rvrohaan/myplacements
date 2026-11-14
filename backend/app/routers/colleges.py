@@ -6,6 +6,7 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy.orm import Session
 from typing import Optional
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import require_roles
 from app.core.security import get_password_hash
@@ -26,7 +27,10 @@ _SUBDOMAIN_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 # Reserved labels that must never become a tenant subdomain. "send" carries the
 # SPF/bounce records for outbound email, so a college claiming it would find its
 # portal shadowed by those records rather than the tenant wildcard.
-_RESERVED_CODES = {"www", "api", "app", "admin", "mail", "send", "static", "assets"}
+# "student" and "students" both stay reserved: the student portal lives on the
+# latter, and a college named the former would look like it.
+_RESERVED_CODES = {"www", "api", "app", "admin", "student", "students", "recruiter", "recruiters",
+                   "mail", "send", "static", "assets"}
 
 
 class FirstAdmin(BaseModel):
@@ -56,7 +60,8 @@ class CollegeCreate(BaseModel):
             raise ValueError(
                 "code must be a valid subdomain label (lowercase letters, digits, hyphens)"
             )
-        if v in _RESERVED_CODES:
+        if v in _RESERVED_CODES or v in (settings.ADMIN_SUBDOMAIN, settings.STUDENT_SUBDOMAIN,
+                                         settings.RECRUITER_SUBDOMAIN):
             raise ValueError("code is reserved")
         return v
 

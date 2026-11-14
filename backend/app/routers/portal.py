@@ -4,7 +4,8 @@ read-only, college-scoped company/drive info."""
 
 import os
 import uuid
-from typing import Optional
+from datetime import datetime, timedelta
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel
@@ -15,16 +16,16 @@ from app.core.database import get_db
 from app.core.deps import get_current_student
 from app.models.company import Company
 from app.models.drive import Drive, DriveParticipant, DriveStatus
+from app.models.job_lead import JobPosting
 from app.models.student import Student
 from app.schemas.student import StudentOut
 from app.services.ai_service import (
-    generate_exam_questions,
     generate_interview_prep,
     generate_student_gap_report,
     review_resume,
 )
 
-from app.services import notify, skills
+from app.services import entitlements, notify, skills
 from app.services.student_scoring import assess
 
 router = APIRouter(prefix="/portal", tags=["portal"])
@@ -32,12 +33,6 @@ router = APIRouter(prefix="/portal", tags=["portal"])
 
 class InterviewPrepRequest(BaseModel):
     job_role: str
-    company_id: Optional[int] = None
-
-
-class ExamPrepRequest(BaseModel):
-    # No role -> the company's general screening exam (e.g. TCS NQT style).
-    job_role: Optional[str] = None
     company_id: Optional[int] = None
 
 
@@ -110,13 +105,19 @@ async def my_gap_report(
     student: Student = Depends(get_current_student),
     db: Session = Depends(get_db),
 ):
+    entitlements.check(db, student, "gap_report")
     report = await generate_student_gap_report(student, company_id, db)
+    entitlements.count(db, student, "gap_report")
+    db.commit()
     return {"report": report}
 
 
 @router.post("/me/resume-review")
-async def my_resume_review(student: Student = Depends(get_current_student)):
+async def my_resume_review(student: Student = Depends(get_current_student), db: Session = Depends(get_db)):
+    entitlements.check(db, student, "resume_review")
     review = await review_resume(student)
+    entitlements.count(db, student, "resume_review")
+    db.commit()
     return {"review": review}
 
 
@@ -165,29 +166,6 @@ async def my_interview_prep(
             company_name = company.name
             domain = company.domain or "N/A"
     questions = await generate_interview_prep(payload.job_role, company_name, domain)
-    return {"questions": questions}
-
-
-@router.post("/me/exam-prep")
-async def my_exam_prep(
-    payload: ExamPrepRequest,
-    student: Student = Depends(get_current_student),
-    db: Session = Depends(get_db),
-):
-    """Mock screening-exam MCQs (aptitude + technical) for the test rounds
-    held before interviews. Same request shape as interview prep."""
-    company_name = "various companies"
-    domain = "N/A"
-    if payload.company_id:
-        company = (
-            db.query(Company)
-            .filter(Company.id == payload.company_id, Company.college_id == student.college_id)
-            .first()
-        )
-        if company:
-            company_name = company.name
-            domain = company.domain or "N/A"
-    questions = await generate_exam_questions(payload.job_role, company_name, domain)
     return {"questions": questions}
 
 
@@ -292,10 +270,47 @@ def apply_to_drive(
         raise HTTPException(status_code=400, detail="Already registered for this drive")
     # Snapshot the resume sent with this application, so it's preserved even if the
     # student later updates their profile resume.
-    participant = DriveParticipant(drive_id=drive_id, student_id=student.id, resume_url=student.resume_url)
+    participant = DriveParticipant(drive_id=drive_id, student_id=student.id, resume_url=student.resume_url,
+                                   source="student")
     db.add(participant)
     # Tell the staff side. No actor: the student is not a staff recipient, and a
     # busy drive coalesces these into a single "N new applications" row.
     notify.drive_application(db, drive=drive, student_name=student.full_name)
     db.commit()
     return {"status": "registered", "drive_id": drive_id}
+
+
+@router.get("/me/openings")
+def my_openings(
+    kind: Optional[Literal["job", "internship"]] = None,
+    q: Optional[str] = None,
+    db: Session = Depends(get_db),
+    student: Student = Depends(get_current_student),
+):
+    """Job and internship openings from the platform-wide Opportunity Radar,
+    for students with no college - a college's students get its drives
+    instead, curated by its placement office.
+
+    Verified postings only: those whose link appeared in a real search result.
+    An unverified one may carry a made-up link, and a student, unlike an
+    officer triaging leads, has no reason to doubt it.
+    """
+    if student.college_id is not None:
+        raise HTTPException(status_code=403, detail="Your college's openings are under Jobs & Drives.")
+    since = datetime.utcnow() - timedelta(days=30)
+    query = db.query(JobPosting).filter(JobPosting.verified.is_(True), JobPosting.discovered_at >= since)
+    if kind:
+        query = query.filter(JobPosting.lead_type == kind)
+    if q and q.strip():
+        like = f"%{q.strip()[:60]}%"
+        query = query.filter(JobPosting.company_name.ilike(like) | JobPosting.role_title.ilike(like)
+                             | JobPosting.location.ilike(like))
+    rows = query.order_by(JobPosting.discovered_at.desc(), JobPosting.id.desc()).limit(100).all()
+    return [{
+        "id": p.id, "company_name": p.company_name, "role_title": p.role_title, "lead_type": p.lead_type,
+        "location": p.location, "work_mode": p.work_mode, "eligibility": p.eligibility,
+        "compensation": p.compensation, "posted_label": p.posted_label,
+        "posted_at": p.posted_at.isoformat() if p.posted_at else None,
+        "source_name": p.source_name, "source_url": p.source_url, "summary": p.summary,
+        "discovered_at": p.discovered_at.isoformat() if p.discovered_at else None,
+    } for p in rows]

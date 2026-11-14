@@ -6,6 +6,7 @@ from typing import Optional
 import anthropic
 
 from app.core.config import settings
+from app.services import ai_usage
 
 
 def _get_client() -> anthropic.Anthropic:
@@ -34,6 +35,7 @@ Provide a structured profile with sections: Company Overview, Hiring Pattern, Ty
         max_tokens=1024,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "company.profile")
     return _response_text(message)
 
 
@@ -73,6 +75,7 @@ Provide: 1) Skill gaps identified, 2) Priority improvements, 3) Recommended cert
         max_tokens=1024,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "student.gap_report")
     return _response_text(message)
 
 
@@ -93,6 +96,7 @@ Write a concise, professional email suitable for a college placement cell to rea
         max_tokens=512,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "hr.email_draft")
     return _response_text(message)
 
 
@@ -110,6 +114,7 @@ Include technical, behavioural, and HR questions. Return as a numbered list."""
         max_tokens=1024,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "company.interview_questions")
     text = _response_text(message)
     lines = [l.strip() for l in text.split("\n") if l.strip() and l.strip()[0].isdigit()]
     return lines
@@ -146,6 +151,7 @@ Return ONLY a JSON array, no prose, in this exact shape:
         max_tokens=2048,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "interview.prep")
     data = _extract_json(_response_text(message))
     # Keep only well-formed pairs.
     return [
@@ -200,6 +206,7 @@ Return ONLY a JSON array, no prose, in this exact shape:
         max_tokens=4096,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "exam.paper")
     data = _extract_json(_response_text(message))
     out: list[dict] = []
     for item in data:
@@ -252,6 +259,7 @@ Return ONLY a JSON array, no prose, in this exact shape:
         max_tokens=4096,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "training.roster_parse")
     data = _extract_json(_response_text(message))
     out: list[dict] = []
     for item in data:
@@ -301,6 +309,7 @@ Provide a structured review with sections:
         max_tokens=1024,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "resume.review")
     return _response_text(message)
 
 
@@ -343,6 +352,7 @@ Draft the reply. Requirements:
         max_tokens=200,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "daily_update.escalation_reply")
     return _response_text(message).strip()
 
 
@@ -424,6 +434,7 @@ Return ONLY a JSON object, no prose:
         max_tokens=1024,
         messages=[{"role": "user", "content": prompt}],
     )
+    ai_usage.record(message, "matching.role_skills")
     # Not content[0]: this model returns a thinking block ahead of its answer, so
     # indexing the first block reads a ThinkingBlock and raises. Join the text
     # blocks instead — the same reason the job scan uses this helper.
@@ -695,6 +706,7 @@ def discover_job_leads(
                 tools=tools,
                 messages=messages,
             )
+            ai_usage.record(response, "radar.scan")
             urls, used = _result_urls(response.content)
             seen_urls |= urls
             searches += used
@@ -747,6 +759,168 @@ def discover_job_leads(
     return leads[:limit], {"searches": searches, "sources": len(seen_urls), "model": JOB_SCAN_MODEL}
 
 
+# --- TechRadar ----------------------------------------------------------------
+# What one employer is building, from its own engineering blog and newsroom.
+# Read weekly per company (services.tech_radar). Sonnet, not Opus: the job is
+# to find a handful of official posts and summarise them, and it runs for a
+# dozen companies a week.
+
+TECH_RADAR_MODEL = "claude-sonnet-5-5"
+TECH_RADAR_MAX_SEARCHES = 4
+TECH_RADAR_MAX_FETCHES = 3
+TECH_RADAR_MAX_CONTINUATIONS = 2
+TECH_RADAR_TIMEOUT_SECONDS = 300.0
+TECH_RADAR_ITEMS = 4
+_SOURCE_TYPES = ("engineering_blog", "newsroom", "docs", "open_source", "careers")
+_MATURITY = ("research", "pilot", "production", "announced")
+
+
+def _build_tech_radar_prompt(*, company: str, blog_url: Optional[str], careers_url: Optional[str],
+                             website: Optional[str], tech_stack: Optional[str], since: date, today: date,
+                             known_urls: list) -> str:
+    hints = "\n".join(f"- {label}: {value}" for label, value in (
+        ("Engineering blog", blog_url), ("Careers site", careers_url), ("Website", website),
+        ("Known for", tech_stack)) if value) or "- (none on file - find the official sources yourself)"
+    known = "\n".join(f"- {u}" for u in known_urls[:30]) or "- nothing yet"
+    return f"""You are researching what {company} is building with technology, for engineering and
+management students in India who want to work there. Today is {today.isoformat()}.
+
+What we already know about {company}'s official sources:
+{hints}
+
+Find up to {TECH_RADAR_ITEMS} things {company} has published about its own technology since {since.isoformat()}:
+engineering blog posts, newsroom or press releases about a product or platform it built, official
+documentation of a new capability, or a notable open-source release from its official GitHub organisation.
+
+Use ONLY {company}'s own official sources - its own domains, its official engineering blog, its official
+newsroom, its official GitHub organisation. Do not use news sites, aggregators, Medium posts by
+individuals, LinkedIn, YouTube, Reddit, or anything about funding, earnings, layoffs, leadership changes or
+hiring numbers. If you cannot find anything official in that window, return [].
+
+Already recorded (do not repeat):
+{known}
+
+For each item, think about what it means for a student: the underlying concepts, the skills a student
+could learn to talk about it in an interview, and one small project a student could build in two to four
+weeks to show those skills.
+
+Return a JSON array and nothing else. Each element:
+{{
+  "title": "the post or announcement's title",
+  "source_url": "the direct link to it on the official source",
+  "source_name": "e.g. 'Swiggy Bytes (engineering blog)'",
+  "source_type": "engineering_blog" | "newsroom" | "docs" | "open_source" | "careers",
+  "published_on": "YYYY-MM-DD, or null if not stated",
+  "summary": "two sentences in your own words, under 300 characters - never copied text",
+  "concepts": ["3 to 6 short technical concepts, e.g. 'vector search', 'event sourcing'"],
+  "skills": ["3 to 6 skills a student can learn, as they'd appear on a resume, e.g. 'Kafka', 'SQL'"],
+  "maturity": "research" | "pilot" | "production" | "announced",
+  "suggested_project": "one sentence, under 300 characters: a project a student could build"
+}}
+
+Rules:
+- Every source_url must be a link you actually opened or saw in a search result. Never construct,
+  guess or complete a URL. If you cannot produce the real link, leave the item out.
+- Summaries are paraphrases. Do not quote more than a few words from the source.
+- Return only the JSON array - no preamble, and nothing after it."""
+
+
+def discover_tech_developments(
+    *,
+    company: str,
+    blog_url: Optional[str] = None,
+    careers_url: Optional[str] = None,
+    website: Optional[str] = None,
+    tech_stack: Optional[str] = None,
+    since: date,
+    today: Optional[date] = None,
+    known_urls: Optional[list] = None,
+) -> tuple[list, dict]:
+    """Official tech developments at one company since ``since``.
+
+    Returns ``(items, meta)``. Only items whose link the model was actually
+    shown are returned: an invented link would put a made-up announcement in
+    front of students under a real company's name, so the hallucination guard
+    drops rather than flags here.
+
+    Raises ``ScanUnavailable`` when there is no API key or the call fails.
+    """
+    if not settings.ANTHROPIC_API_KEY.strip():
+        raise ScanUnavailable("No Anthropic API key configured")
+
+    prompt = _build_tech_radar_prompt(
+        company=company, blog_url=blog_url, careers_url=careers_url, website=website,
+        tech_stack=tech_stack, since=since, today=today or date.today(), known_urls=known_urls or [],
+    )
+    client = _get_client().with_options(timeout=TECH_RADAR_TIMEOUT_SECONDS)
+    tools = [
+        {"type": "web_search_20260209", "name": "web_search", "max_uses": TECH_RADAR_MAX_SEARCHES},
+        {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": TECH_RADAR_MAX_FETCHES},
+    ]
+    messages = [{"role": "user", "content": prompt}]
+    seen_urls: set = set()
+    searches = 0
+    try:
+        for _ in range(TECH_RADAR_MAX_CONTINUATIONS + 1):
+            response = client.messages.create(
+                model=TECH_RADAR_MODEL, max_tokens=6000, tools=tools, messages=messages,
+            )
+            ai_usage.record(response, "techradar.scan")
+            urls, used = _result_urls(response.content)
+            seen_urls |= urls
+            searches += used
+            if response.stop_reason != "pause_turn":
+                break
+            # Resume the paused turn by replaying it (see discover_job_leads).
+            messages = messages[:1] + [{"role": "assistant", "content": response.content}]
+        else:
+            raise ScanUnavailable("Search did not finish within the allowed continuations")
+    except ScanUnavailable:
+        raise
+    except anthropic.APIError as exc:
+        raise ScanUnavailable(f"Anthropic API error: {exc}") from exc
+    except Exception as exc:  # noqa: BLE001 - reported to the caller as a failed scan
+        raise ScanUnavailable(str(exc)) from exc
+
+    def words(value, limit: int) -> list:
+        if not isinstance(value, list):
+            return []
+        out = []
+        for v in value:
+            text = _clean(v, 60)
+            if text and text.lower() not in {o.lower() for o in out}:
+                out.append(text)
+        return out[:limit]
+
+    items, dropped = [], 0
+    for item in _parse_lead_json(response.content):
+        if not isinstance(item, dict):
+            continue
+        title = _clean(item.get("title"), 300)
+        url = _clean(item.get("source_url"), 500)
+        if not title or not url or not url.lower().startswith(("http://", "https://")):
+            continue
+        if url not in seen_urls:
+            dropped += 1
+            continue
+        source_type = str(item.get("source_type") or "").strip().lower()
+        maturity = str(item.get("maturity") or "").strip().lower()
+        items.append({
+            "title": title,
+            "source_url": url,
+            "source_name": _clean(item.get("source_name"), 160),
+            "source_type": source_type if source_type in _SOURCE_TYPES else None,
+            "published_on": _parse_posted_date(item.get("published_on")),
+            "summary": _clean(item.get("summary"), 400),
+            "concepts": words(item.get("concepts"), 6),
+            "skills": words(item.get("skills"), 6),
+            "maturity": maturity if maturity in _MATURITY else None,
+            "suggested_project": _clean(item.get("suggested_project"), 400),
+        })
+    return items[:TECH_RADAR_ITEMS], {"searches": searches, "sources": len(seen_urls), "dropped": dropped,
+                                      "model": TECH_RADAR_MODEL}
+
+
 # --- dashboard narration ------------------------------------------------------
 
 INSIGHT_MODEL = "claude-sonnet-5"
@@ -780,6 +954,7 @@ def narrate_dashboard(prompt: str) -> list[str]:
             max_tokens=900,
             messages=[{"role": "user", "content": prompt}],
         )
+        ai_usage.record(message, "insights.narration")
     except Exception as exc:
         raise NarrationUnavailable(str(exc)) from exc
 

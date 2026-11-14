@@ -3,6 +3,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import {
   BarChart3,
+  Layers,
+  BriefcaseBusiness,
   BookOpen,
   BrainCircuit,
   Building2,
@@ -22,6 +24,12 @@ import {
   Newspaper,
   Radar,
   SlidersHorizontal,
+  HandHeart,
+  ShieldCheck,
+  Network,
+  Gauge,
+  Gem,
+  type LucideIcon,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Link, useLocation } from "react-router-dom";
@@ -91,6 +99,7 @@ const navItems = [
   { to: "/companies", icon: Building2, label: "Companies" },
   { to: "/hr-contacts", icon: Contact, label: "HR Contacts" },
   { to: "/students", icon: GraduationCap, label: "Students" },
+  { to: "/evidence", icon: ShieldCheck, label: "Verify Evidence" },
   { to: "/drives", icon: CalendarDays, label: "Drives" },
   { to: "/offers", icon: FileSignature, label: "Offers" },
   { to: "/officers", icon: UserCog, label: "Officers" },
@@ -100,11 +109,18 @@ const navItems = [
   { to: "/daily-digest", icon: Newspaper, label: "Daily Digest", leadershipOnly: true },
   { to: "/opportunities", icon: Radar, label: "Opportunities" },
   { to: "/training", icon: BookOpen, label: "Training" },
+  { to: "/competencies", icon: Network, label: "Competencies" },
+  // curriculumOnly: who can change a curriculum - leadership, and HoDs.
+  { to: "/curriculum-gaps", icon: Layers, label: "Curriculum Gaps", curriculumOnly: true },
+  { to: "/mentoring", icon: HandHeart, label: "Mentoring" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
   { to: "/reports", icon: FileText, label: "Reports", adminOnly: true },
   { to: "/people", icon: Users, label: "People", adminOnly: true },
   // Platform-wide switches: the console, and only for the platform owner.
   { to: "/platform", icon: SlidersHorizontal, label: "Platform", consoleOnly: true, superAdminOnly: true },
+  { to: "/ai-usage", icon: Gauge, label: "AI Usage", consoleOnly: true, superAdminOnly: true },
+  { to: "/plans", icon: Gem, label: "Plans", consoleOnly: true, superAdminOnly: true },
+  { to: "/employers", icon: BriefcaseBusiness, label: "Employers", consoleOnly: true, superAdminOnly: true },
 ];
 
 function initials(name?: string) {
@@ -118,11 +134,21 @@ function initials(name?: string) {
     .toUpperCase();
 }
 
+/** One destination in the rail. ``end`` matches the path exactly (a section's
+ *  home, like "/portal", would otherwise light up on every page under it);
+ *  ``badge`` is a count shown beside the label, and as a dot while collapsed. */
+export interface SideNavItem {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  end?: boolean;
+  badge?: number;
+}
+
+/** The staff app's rail: which items a role sees is decided here, the drawing
+ *  is shared with the student portal through ``SideNav``. */
 export function SessionNavBar() {
-  const [isCollapsed, setIsCollapsed] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { pathname } = useLocation();
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const isAdmin = !!user && ADMIN_ROLES.includes(user.role);
   const isSuperAdmin = user?.role === "super_admin";
   const isOfficer = user?.role === "placement_officer";
@@ -130,14 +156,39 @@ export function SessionNavBar() {
   const adminHost = isAdminHost();
   // The platform console shows only its console tools (Colleges, People); college
   // portals show the data tabs and hide console-only items.
-  const visibleNavItems = navItems.filter((item) => {
-    if (item.superAdminOnly && !isSuperAdmin) return false;
-    if (item.consoleOnly) return adminHost;
-    if (adminHost) return item.to === "/people";
-    if (item.filerOnly) return isFiler;
-    if (item.leadershipOnly) return isAdmin;
-    return !item.adminOnly || isAdmin;
-  });
+  const visibleNavItems = navItems
+    .filter((item) => {
+      if (item.superAdminOnly && !isSuperAdmin) return false;
+      if (item.consoleOnly) return adminHost;
+      if (adminHost) return item.to === "/people";
+      if (item.filerOnly) return isFiler;
+      if (item.leadershipOnly) return isAdmin;
+      if (item.curriculumOnly) return isAdmin || user?.role === "department_coordinator";
+      return !item.adminOnly || isAdmin;
+    })
+    // Officers don't manage the team — the page is their own allocation, so
+    // label it that way for them.
+    .map(({ to, icon, label }) => ({
+      to,
+      icon,
+      label: to === "/officers" && isOfficer ? "My Allocation" : label,
+    }));
+
+  return <SideNav items={visibleNavItems} />;
+}
+
+export function SideNav({
+  items,
+  onLogout,
+}: {
+  items: SideNavItem[];
+  /** Defaults to clearing the session; the route guards then redirect. */
+  onLogout?: () => void;
+}) {
+  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const { user, logout } = useAuthStore();
 
   return (
     <motion.div
@@ -178,16 +229,18 @@ export function SessionNavBar() {
               <div className="flex grow flex-col gap-4">
                 <ScrollArea className="h-16 grow p-2">
                   <div className={cn("flex w-full flex-col gap-1")}>
-                    {visibleNavItems.map(({ to, icon: Icon, label }) => {
-                      // Officers don't manage the team — the page is their own
-                      // allocation, so label it that way for them.
-                      const displayLabel =
-                        to === "/officers" && isOfficer ? "My Allocation" : label;
-                      const isActive = pathname.startsWith(to);
+                    {items.map(({ to, icon: Icon, label, end, badge }) => {
+                      const isActive = end
+                        ? pathname === to || pathname === `${to}/`
+                        : pathname.startsWith(to);
+                      const showBadge = !!badge && badge > 0;
                       return (
                         <Link
                           key={to}
                           to={to}
+                          title={isCollapsed ? label : undefined}
+                          aria-label={showBadge ? `${label} (${badge} new)` : label}
+                          aria-current={isActive ? "page" : undefined}
                           className={cn(
                             "relative flex h-8 w-full flex-row items-center rounded-md px-2 py-1.5 text-primary-100 transition hover:bg-primary-800 hover:text-white",
                             isActive && "bg-white/10 text-white",
@@ -198,10 +251,22 @@ export function SessionNavBar() {
                               <span className="absolute -left-1 -top-1 h-6 w-3 rounded-full bg-sky-400/40 blur-md" />
                             </span>
                           )}
-                          <Icon className={cn("h-4 w-4 shrink-0", isActive && "text-sky-300")} />
-                          <motion.li variants={variants}>
+                          <span className="relative shrink-0">
+                            <Icon className={cn("h-4 w-4", isActive && "text-sky-300")} />
+                            {showBadge && isCollapsed && (
+                              <span aria-hidden className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-cyan-400 ring-2 ring-primary-900" />
+                            )}
+                          </span>
+                          <motion.li variants={variants} className="flex flex-1 items-center">
                             {!isCollapsed && (
-                              <p className="ml-2 text-sm font-medium text-white">{displayLabel}</p>
+                              <>
+                                <p className="ml-2 text-sm font-medium text-white">{label}</p>
+                                {showBadge && (
+                                  <span aria-hidden className="ml-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-[11px] font-semibold leading-none">
+                                    {badge}
+                                  </span>
+                                )}
+                              </>
                             )}
                           </motion.li>
                         </Link>
@@ -266,7 +331,7 @@ export function SessionNavBar() {
                       </div>
                       <DropdownMenuSeparator className="bg-primary-700" />
                       <DropdownMenuItem
-                        onClick={logout}
+                        onClick={onLogout ?? logout}
                         className="flex items-center gap-2 cursor-pointer text-white focus:bg-primary-800 focus:text-white"
                       >
                         <LogOut className="h-4 w-4" /> Sign out

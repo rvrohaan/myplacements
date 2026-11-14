@@ -11,6 +11,8 @@ class InvitePurpose(str, enum.Enum):
     INVITE = "invite"
     # An existing account whose password is being re-issued (lockout, rotation).
     RESET = "reset"
+    # A self-registered independent student confirming their email address.
+    VERIFY = "verify"
 
 
 class UserInvite(Base):

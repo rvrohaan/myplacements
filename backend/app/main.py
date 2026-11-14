@@ -4,29 +4,45 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.migrations import run_migrations
+from app.services.ai_usage import ActorMiddleware
+from app.services.entitlements import QuotaExceeded
 from app.routers import (
+    achievements,
+    ai_usage,
     analytics,
     auth,
+    coach,
     colleges,
+    competencies,
+    curriculum,
+    entitlements,
     communications,
     companies,
     daily_updates,
     drives,
+    employer_accounts,
     hr_contacts,
     job_leads,
+    mentoring,
     notifications,
     offers,
     officers,
+    passport,
+    payments,
+    recruiters,
     portal,
     insights,
     reports,
+    student_accounts,
     students,
+    talent,
+    tech_radar,
     training,
     users,
 )
@@ -59,6 +75,14 @@ app = FastAPI(
 # *.localhost subdomains (in dev). Regex is required because the set of tenant
 # subdomains is open-ended.
 _base = re.escape(settings.BASE_DOMAIN)
+@app.exception_handler(QuotaExceeded)
+async def _quota_exceeded(_request, exc: QuotaExceeded):
+    # 402: the request was fine; the plan's allowance for it is spent.
+    return JSONResponse(status_code=402, content={"detail": str(exc)})
+
+
+# Who each request is, for the AI usage ledger (services.ai_usage).
+app.add_middleware(ActorMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=rf"https?://([a-z0-9-]+\.)*({_base}|localhost)(:\d+)?",
@@ -71,6 +95,8 @@ app.add_middleware(
 )
 
 app.include_router(auth.router, prefix="/api")
+app.include_router(student_accounts.router, prefix="/api")
+app.include_router(employer_accounts.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
 app.include_router(colleges.router, prefix="/api")
 app.include_router(companies.router, prefix="/api")
@@ -91,6 +117,30 @@ app.include_router(notifications.router, prefix="/api")
 app.include_router(training.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")
 app.include_router(portal.router, prefix="/api")
+app.include_router(coach.router, prefix="/api")
+app.include_router(passport.router, prefix="/api")
+app.include_router(passport.public_router, prefix="/api")
+app.include_router(mentoring.staff_router, prefix="/api")
+app.include_router(mentoring.portal_router, prefix="/api")
+app.include_router(mentoring.mentor_router, prefix="/api")
+app.include_router(recruiters.staff_router, prefix="/api")
+app.include_router(recruiters.recruiter_router, prefix="/api")
+app.include_router(achievements.staff_router, prefix="/api")
+app.include_router(achievements.portal_router, prefix="/api")
+app.include_router(competencies.router, prefix="/api")
+app.include_router(curriculum.router, prefix="/api")
+app.include_router(ai_usage.router, prefix="/api")
+app.include_router(entitlements.portal_router, prefix="/api")
+app.include_router(entitlements.admin_router, prefix="/api")
+app.include_router(payments.portal_router, prefix="/api")
+app.include_router(payments.webhook_router, prefix="/api")
+app.include_router(talent.employer_router, prefix="/api")
+app.include_router(talent.student_router, prefix="/api")
+app.include_router(talent.college_router, prefix="/api")
+app.include_router(talent.admin_router, prefix="/api")
+app.include_router(tech_radar.router, prefix="/api")
+app.include_router(tech_radar.portal_router, prefix="/api")
+app.include_router(tech_radar.cron_router, prefix="/api")
 
 # Serve uploaded files (student resumes) read-only. Under /api so the dev proxy
 # forwards it and it stays same-origin in production.

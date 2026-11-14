@@ -1,0 +1,8 @@
+# Build artefacts: the silent recording, the narration WAVs, the timings.
+build/
+node_modules/
+
+# The finished video is far too big for git - rebuild it with `npm run build`,
+# or keep the shared copy wherever the team keeps large files.
+*.mp4
+*.webm

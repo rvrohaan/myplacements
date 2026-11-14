@@ -18,6 +18,8 @@ import DraftEmailModal from './DraftEmailModal'
 import InterviewQuestionsModal from './InterviewQuestionsModal'
 import MatchStudentsModal from './MatchStudentsModal'
 import RolesPanel from './RolesPanel'
+import RecruitersPanel from './RecruitersPanel'
+import TechRadarPanel from './TechRadarPanel'
 
 const COMPANY_STATUS_OPTIONS: StatusOption<CompanyStatus>[] = [
   { value: 'new', label: 'new' },
@@ -204,6 +206,8 @@ export default function CompanyDetail() {
         />
       </div>
 
+      <RecruitersPanel companyId={company.id} contacts={company.hr_contacts} />
+
       <RolesPanel
         companyId={company.id}
         roles={company.roles ?? []}
@@ -214,6 +218,8 @@ export default function CompanyDetail() {
           setShowInterviewQs(true)
         }}
       />
+
+      <TechRadarPanel companyId={company.id} canEdit={canSetStatus} />
 
       {company.ai_profile && (
         <div className="bg-white rounded-xl border border-primary-200 p-5">

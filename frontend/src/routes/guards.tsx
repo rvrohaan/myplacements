@@ -40,8 +40,45 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const role = useAuthStore((s) => s.user?.role)
   if (!isAuthenticated) return <Navigate to="/login" replace />
   if (mustResetPassword) return <Navigate to="/reset-password" replace />
-  // Students live in the portal; keep them out of the staff app.
+  // Students live in the portal and mentors in their workspace; keep both out
+  // of the staff app.
   if (role === 'student') return <Navigate to="/portal" replace />
+  if (role === 'mentor') return <Navigate to="/mentor" replace />
+  if (role === 'recruiter') return <Navigate to="/recruiter" replace />
+  if (role === 'employer') return <Navigate to="/talent" replace />
+  return <>{children}</>
+}
+
+/** The open recruiter portal (recruiters.*): employer accounts only. */
+export function EmployerRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((s) => !!s.token)
+  const mustResetPassword = useAuthStore((s) => !!s.user?.must_reset_password)
+  const role = useAuthStore((s) => s.user?.role)
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  if (mustResetPassword) return <Navigate to="/reset-password" replace />
+  if (role !== 'employer') return <Navigate to="/login" replace />
+  return <>{children}</>
+}
+
+/** The recruiter workspace: recruiter accounts only. */
+export function RecruiterRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((s) => !!s.token)
+  const mustResetPassword = useAuthStore((s) => !!s.user?.must_reset_password)
+  const role = useAuthStore((s) => s.user?.role)
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  if (mustResetPassword) return <Navigate to="/reset-password" replace />
+  if (role !== 'recruiter') return <Navigate to={role === 'student' ? '/portal' : home()} replace />
+  return <>{children}</>
+}
+
+/** The mentor workspace. Any signed-in account may open it - mentors are
+ *  alumni, placed seniors and faculty, so three roles - and the page itself
+ *  asks the API whether this account has a mentor profile. */
+export function MentorRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((s) => !!s.token)
+  const mustResetPassword = useAuthStore((s) => !!s.user?.must_reset_password)
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  if (mustResetPassword) return <Navigate to="/reset-password" replace />
   return <>{children}</>
 }
 

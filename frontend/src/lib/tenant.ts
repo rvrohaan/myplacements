@@ -14,6 +14,39 @@ const NON_TENANT_SUBDOMAINS = new Set(['www'])
 // super_admins sign in. Not a college.
 export const ADMIN_SUBDOMAIN = 'admin'
 
+// Reserved subdomain for students who belong to no college
+// (students.myplacements.in). Mirrors STUDENT_SUBDOMAIN in backend config.
+export const STUDENT_SUBDOMAIN = 'students'
+
+/** True on the independent-student portal (students.*). */
+export function isStudentHost(host?: string): boolean {
+  return getSubdomain(host) === STUDENT_SUBDOMAIN
+}
+
+/** The independent-student portal's address, for links from the marketing
+ *  site: student.<this site's domain>, keeping the port in development. */
+export function studentPortalUrl(path = '/signup'): string {
+  const { protocol, hostname, port } = window.location
+  const base = hostname.replace(/^www\./, '')
+  return `${protocol}//${STUDENT_SUBDOMAIN}.${base}${port ? `:${port}` : ''}${path}`
+}
+
+// Reserved subdomain for employers' HR (recruiters.myplacements.in). Mirrors
+// RECRUITER_SUBDOMAIN in backend config.
+export const RECRUITER_SUBDOMAIN = 'recruiters'
+
+/** True on the open recruiter portal (recruiters.*). */
+export function isRecruiterHost(host?: string): boolean {
+  return getSubdomain(host) === RECRUITER_SUBDOMAIN
+}
+
+/** The recruiter portal's address, for links from the marketing site. */
+export function recruiterPortalUrl(path = '/signup'): string {
+  const { protocol, hostname, port } = window.location
+  const base = hostname.replace(/^www\./, '')
+  return `${protocol}//${RECRUITER_SUBDOMAIN}.${base}${port ? `:${port}` : ''}${path}`
+}
+
 /** True when the current page is the platform console (admin.*). */
 export function isAdminHost(host?: string): boolean {
   return getSubdomain(host) === ADMIN_SUBDOMAIN

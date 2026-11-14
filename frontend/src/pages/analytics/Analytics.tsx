@@ -7,13 +7,15 @@ import StudentAnalytics from './StudentAnalytics'
 import CompanyAnalytics from './CompanyAnalytics'
 import HRAnalytics from './HRAnalytics'
 import DriveAnalytics from './DriveAnalytics'
+import ReadinessAnalytics from './ReadinessAnalytics'
 
-type Tab = 'placement' | 'offers' | 'students' | 'companies' | 'hr' | 'drives'
+type Tab = 'placement' | 'offers' | 'students' | 'readiness' | 'companies' | 'hr' | 'drives'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'placement', label: 'Placement' },
   { id: 'offers', label: 'Offers' },
   { id: 'students', label: 'Students' },
+  { id: 'readiness', label: 'Readiness' },
   { id: 'companies', label: 'Companies' },
   { id: 'hr', label: 'HR' },
   { id: 'drives', label: 'Drives' },
@@ -21,7 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 /** Tabs whose endpoints take a batch year. The others don't, and a filter that
     silently does nothing is worse than no filter. */
-const BATCH_AWARE: Tab[] = ['offers', 'students', 'drives']
+const BATCH_AWARE: Tab[] = ['offers', 'students', 'readiness', 'drives']
 
 /**
  * Analytics, one question per tab.
@@ -31,6 +33,7 @@ const BATCH_AWARE: Tab[] = ['offers', 'students', 'drives']
  *  - **Offers** counts offers: a student holding three appears three times. The
  *    medians on the two tabs differ for that reason, not by mistake.
  *  - **Students** measures placement against the things that might explain it.
+ *  - **Readiness** is the student coach's role readiness, across the cohort.
  *  - **Companies**, **HR** and **Drives** cover the pipeline that produces all of
  *    the above: which companies convert, whether outreach is answered, and how
  *    candidates move through the rounds.
@@ -99,6 +102,7 @@ export default function Analytics() {
       {tab === 'placement' && <PlacementAnalytics />}
       {tab === 'offers' && <OfferAnalytics batchYear={batchYear} />}
       {tab === 'students' && <StudentAnalytics batchYear={batchYear} />}
+      {tab === 'readiness' && <ReadinessAnalytics batchYear={batchYear} />}
       {tab === 'companies' && <CompanyAnalytics />}
       {tab === 'hr' && <HRAnalytics />}
       {tab === 'drives' && <DriveAnalytics batchYear={batchYear} />}

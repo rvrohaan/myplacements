@@ -24,6 +24,9 @@ import Opportunities from '@/pages/opportunities/Opportunities'
 import People from '@/pages/people/People'
 import Colleges from '@/pages/colleges/Colleges'
 import Platform from '@/pages/platform/Platform'
+import AIUsage from '@/pages/platform/AIUsage'
+import Plans from '@/pages/platform/Plans'
+import Subscription from '@/pages/portal/Subscription'
 import Notifications from '@/pages/notifications/Notifications'
 import Reports from '@/pages/reports/Reports'
 import StudentLayout from '@/pages/portal/StudentLayout'
@@ -32,12 +35,45 @@ import Practice from '@/pages/portal/Practice'
 import SkillReport from '@/pages/portal/SkillReport'
 import ResumeReview from '@/pages/portal/ResumeReview'
 import StudentDrives from '@/pages/portal/StudentDrives'
+import Career from '@/pages/portal/Career'
+import MyPlan from '@/pages/portal/MyPlan'
+import Applications from '@/pages/portal/Applications'
+import PrepKit from '@/pages/portal/PrepKit'
+import Passport from '@/pages/portal/Passport'
+import PublicPassport from '@/pages/portal/PublicPassport'
+import Mentoring from '@/pages/portal/Mentoring'
+import Achievements from '@/pages/portal/Achievements'
+import Progress from '@/pages/portal/Progress'
+import TargetEmployer from '@/pages/portal/TargetEmployer'
+import Openings from '@/pages/portal/Openings'
+import StudentSignIn from '@/pages/independent/StudentSignIn'
+import SignUp from '@/pages/independent/SignUp'
+import VerifyEmail from '@/pages/independent/VerifyEmail'
+import ForgotPassword from '@/pages/independent/ForgotPassword'
+import { isRecruiterHost, isStudentHost } from '@/lib/tenant'
+import RecruiterSignUp from '@/pages/talent/RecruiterSignUp'
+import TalentLayout from '@/pages/talent/TalentLayout'
+import TalentSearch from '@/pages/talent/TalentSearch'
+import TalentProfile from '@/pages/talent/TalentProfile'
+import TalentShortlist from '@/pages/talent/TalentShortlist'
+import TalentPlan from '@/pages/talent/TalentPlan'
+import Visibility from '@/pages/portal/Visibility'
+import Employers from '@/pages/platform/Employers'
+import CurriculumGaps from '@/pages/curriculum/CurriculumGaps'
+import EvidenceQueue from '@/pages/evidence/EvidenceQueue'
+import CompetencyFramework from '@/pages/competencies/CompetencyFramework'
+import MentorWorkspace from '@/pages/mentoring/MentorWorkspace'
+import MentorsAdmin from '@/pages/mentoring/MentorsAdmin'
+import RecruiterWorkspace from '@/pages/recruiter/RecruiterWorkspace'
 import Landing from '@/pages/marketing/Landing'
 import {
   AdminRoute,
   CollegeRoute,
   ConsoleRoute,
+  EmployerRoute,
+  MentorRoute,
   ProtectedRoute,
+  RecruiterRoute,
   StudentRoute,
   home,
   isApex,
@@ -56,11 +92,33 @@ export default function App() {
       <ToastProvider>
       <ConfirmProvider>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        {/* students.* (students with no college) and recruiters.* (employers' HR)
+            sign people up themselves, with their own sign-in pages. */}
+        <Route path="/login" element={isStudentHost() || isRecruiterHost() ? <StudentSignIn /> : <Login />} />
+        {isStudentHost() && <Route path="/signup" element={<SignUp />} />}
+        {isRecruiterHost() && <Route path="/signup" element={<RecruiterSignUp />} />}
+        {(isStudentHost() || isRecruiterHost()) && <Route path="/verify-email/:token" element={<VerifyEmail />} />}
+        {(isStudentHost() || isRecruiterHost()) && <Route path="/forgot-password" element={<ForgotPassword />} />}
+        {isStudentHost() && <Route path="/" element={<Navigate to="/portal" replace />} />}
+        {isRecruiterHost() && <Route path="/" element={<Navigate to="/talent" replace />} />}
+        {isRecruiterHost() && (
+          <Route path="/talent" element={<EmployerRoute><TalentLayout /></EmployerRoute>}>
+            <Route index element={<TalentSearch />} />
+            <Route path="students/:id" element={<TalentProfile />} />
+            <Route path="shortlist" element={<TalentShortlist />} />
+            <Route path="plan" element={<TalentPlan />} />
+          </Route>
+        )}
+        {/* Cashfree's return address for a company's plan. */}
+        {isRecruiterHost() && <Route path="/plan" element={<Navigate to={`/talent/plan${window.location.search}`} replace />} />}
         <Route path="/reset-password" element={<ResetPasswordRoute />} />
         {/* Public: the token in the URL is the credential, so no session is
             required (and an existing one is irrelevant). */}
         <Route path="/accept-invite/:token" element={<AcceptInvite />} />
+        {/* Public: a student's shared placement passport; the token is the credential. */}
+        <Route path="/p/:token" element={<PublicPassport />} />
+        <Route path="/mentor" element={<MentorRoute><MentorWorkspace /></MentorRoute>} />
+        <Route path="/recruiter" element={<RecruiterRoute><RecruiterWorkspace /></RecruiterRoute>} />
         <Route
           path="/portal"
           element={
@@ -74,10 +132,22 @@ export default function App() {
           <Route path="skills" element={<SkillReport />} />
           <Route path="resume" element={<ResumeReview />} />
           <Route path="drives" element={<StudentDrives />} />
+          <Route path="drives/:id/kit" element={<PrepKit />} />
+          <Route path="career" element={<Career />} />
+          <Route path="plan" element={<MyPlan />} />
+          <Route path="applications" element={<Applications />} />
+          <Route path="progress" element={<Progress />} />
+          <Route path="employers" element={<TargetEmployer />} />
+          <Route path="openings" element={<Openings />} />
+          <Route path="subscription" element={<Subscription />} />
+          <Route path="visibility" element={<Visibility />} />
+          <Route path="achievements" element={<Achievements />} />
+          <Route path="passport" element={<Passport />} />
+          <Route path="mentoring" element={<Mentoring />} />
         </Route>
         {/* The staff app needs a tenant subdomain; the apex only serves marketing. */}
         {isApex() && <Route path="/" element={<Landing />} />}
-        {!isApex() && (
+        {!isApex() && !isStudentHost() && !isRecruiterHost() && (
         <Route
           path="/"
           element={
@@ -94,10 +164,16 @@ export default function App() {
           {/* Platform-wide switches. Console only, and super_admin only —
               the API refuses anyone else regardless. */}
           <Route path="platform" element={<ConsoleRoute><Platform /></ConsoleRoute>} />
+          <Route path="ai-usage" element={<ConsoleRoute><AIUsage /></ConsoleRoute>} />
+          <Route path="plans" element={<ConsoleRoute><Plans /></ConsoleRoute>} />
+          <Route path="employers" element={<ConsoleRoute><Employers /></ConsoleRoute>} />
           <Route path="dashboard" element={<CollegeRoute><Dashboard /></CollegeRoute>} />
           <Route path="companies" element={<CollegeRoute><Companies /></CollegeRoute>} />
           <Route path="companies/:id" element={<CollegeRoute><CompanyDetail /></CollegeRoute>} />
           <Route path="students" element={<CollegeRoute><Students /></CollegeRoute>} />
+          <Route path="evidence" element={<CollegeRoute><EvidenceQueue /></CollegeRoute>} />
+          <Route path="competencies" element={<CollegeRoute><CompetencyFramework /></CollegeRoute>} />
+          <Route path="curriculum-gaps" element={<CollegeRoute><CurriculumGaps /></CollegeRoute>} />
           <Route path="drives" element={<CollegeRoute><Drives /></CollegeRoute>} />
           <Route path="drives/:id" element={<CollegeRoute><DriveDetail /></CollegeRoute>} />
           <Route path="offers" element={<CollegeRoute><Offers /></CollegeRoute>} />
@@ -114,6 +190,7 @@ export default function App() {
               action buttons are gated inside the page. */}
           <Route path="opportunities" element={<CollegeRoute><Opportunities /></CollegeRoute>} />
           <Route path="analytics" element={<CollegeRoute><Analytics /></CollegeRoute>} />
+          <Route path="mentoring" element={<CollegeRoute><MentorsAdmin /></CollegeRoute>} />
           {/* Reports cover the whole college, so they follow the same role gate
               the API enforces: leadership only. */}
           <Route path="reports" element={<CollegeRoute><AdminRoute><Reports /></AdminRoute></CollegeRoute>} />

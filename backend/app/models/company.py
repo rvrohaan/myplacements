@@ -44,6 +44,11 @@ class Company(Base):
     salary_max = Column(Float, nullable=True)
     previous_visit_count = Column(Integer, default=0)
     ai_profile = Column(Text, nullable=True)
+    # TechRadar (models.tech_radar): where the company speaks for itself, so the
+    # weekly scan reads official sources first, and the stack it is known for.
+    tech_stack = Column(Text, nullable=True)
+    careers_url = Column(String(500), nullable=True)
+    engineering_blog_url = Column(String(500), nullable=True)
     notes = Column(Text, nullable=True)
     college_id = Column(Integer, ForeignKey("colleges.id"), nullable=True)
     # Lead provenance: "officer_lead" marks a company an officer added themselves.

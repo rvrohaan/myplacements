@@ -1165,6 +1165,35 @@ def get_student_analytics(
     }
 
 
+@router.get("/readiness")
+def get_readiness_analytics(
+    batch_year: Optional[int] = None,
+    role: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Role readiness across the students still seeking placement - the
+    student coach's scores seen from the placement cell. Same scoping as the
+    Students tab: an officer sees only the students on their own drives."""
+    from sqlalchemy.orm import joinedload
+
+    from app.services import competencies, readiness
+
+    q = db.query(Student).options(joinedload(Student.user)).filter(Student.placement_status.in_(SEEKING))
+    if current_user.college_id:
+        q = q.filter(Student.college_id == current_user.college_id)
+    if _is_officer_scope(current_user):
+        officer = _officer_profile(db, current_user)
+        drive_ids = _drive_ids_for_companies(db, _assigned_company_ids(db, officer))
+        q = q.filter(Student.id.in_(_officer_student_ids(db, drive_ids) or [-1]))
+    if batch_year:
+        q = q.filter(Student.batch_year == batch_year)
+    out = readiness.cohort(db, q.all(), role=(role or "").strip()[:80] or None)
+    out["scope"] = "officer" if _is_officer_scope(current_user) else "college"
+    out["roles"] = [r["name"] for r in competencies.effective(db, current_user.college_id)]
+    return out
+
+
 @router.get("/batch-years")
 def get_batch_years(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Batch years on file, newest first — the filter both screens above share."""

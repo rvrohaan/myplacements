@@ -20,11 +20,19 @@ os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "test-secret-key-not-used-anywhere-real"
 os.environ["ENVIRONMENT"] = "test"
 os.environ["BASE_DOMAIN"] = "myplacements.in"
+# Production-shaped links, whatever a developer's .env points them at locally.
+os.environ["LINK_SCHEME"] = "https"
+os.environ["LINK_BASE_DOMAIN"] = ""
 # Empty keys keep the AI and email paths in their "not configured" branch, which
 # is the behaviour tests should see unless they explicitly patch the seam.
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["RESEND_API_KEY"] = ""
 os.environ["CRON_TOKEN"] = ""
+# Checkout off unless a test turns it on with fake keys and a fake Cashfree.
+os.environ["CASHFREE_APP_ID"] = ""
+os.environ["CASHFREE_SECRET_KEY"] = ""
+os.environ["CASHFREE_ENV"] = "TEST"
+os.environ["CASHFREE_WEBHOOK_SECRET"] = ""
 os.environ["LOCAL_TIMEZONE"] = "Asia/Kolkata"
 
 import socket  # noqa: E402

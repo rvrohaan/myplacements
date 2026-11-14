@@ -274,7 +274,15 @@ export default function DriveDetail() {
                         <span className="text-xs text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-gray-500">{formatDate(p.registered_at)}</td>
+                    <td className="px-4 py-2.5 text-gray-500">
+                      {formatDate(p.registered_at)}
+                      {p.source === 'recruiter' && (
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium whitespace-nowrap"
+                          title="Shortlisted by the company's recruiter from the eligible list; the student had not applied">
+                          Recruiter pick
+                        </span>
+                      )}
+                    </td>
                     {hasRounds && (
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-1">

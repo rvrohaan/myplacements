@@ -17,6 +17,7 @@ import { useToast } from '@/components/ui/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PlatformScanStatus } from '@/types'
 import { scanText } from '@/pages/opportunities/leadParts'
+import TechRadarSettings from './TechRadarSettings'
 
 export default function Platform() {
   const toast = useToast()
@@ -204,6 +205,8 @@ export default function Platform() {
           )}
         </div>
       )}
+
+      <TechRadarSettings />
     </div>
   )
 }

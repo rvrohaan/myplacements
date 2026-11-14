@@ -41,7 +41,7 @@ export default function ResetPassword() {
     try {
       await resetPassword(password)
       // Students live in the portal; staff land on their dashboard.
-      navigate(user?.role === 'student' ? '/portal' : '/dashboard')
+      navigate(user?.role === 'student' ? '/portal' : user?.role === 'mentor' ? '/mentor' : user?.role === 'recruiter' ? '/recruiter' : '/dashboard')
     } catch {
       setError('Could not update your password just now. Check your connection and try again.')
     } finally {

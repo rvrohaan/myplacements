@@ -1,0 +1,17 @@
+{
+  "name": "myplacement-demo-video",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Scripted, narrated product walkthrough recorded straight out of the running app.",
+  "scripts": {
+    "narrate": "node tools/narrate.mjs",
+    "record": "node tools/record.mjs",
+    "mux": "node tools/mux.mjs",
+    "build": "node tools/narrate.mjs && node tools/record.mjs && node tools/mux.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.47.0"
+  }
+}

@@ -12,6 +12,8 @@ type EditStudentForm = {
   roll_number: string
   branch: string
   batch_year: string
+  programme: string
+  semester: string
   cgpa: string
   backlogs: string
   skills: string
@@ -28,6 +30,7 @@ const RULES: Rules<EditStudentForm> = {
       integer: true,
     }),
   ),
+  semester: numberBetween(1, 10, 'Semester must be a whole number from 1 to 10.', { integer: true }),
   cgpa: numberBetween(0, 10, 'CGPA must be a number between 0 and 10.'),
   backlogs: numberBetween(0, 99, 'Backlogs must be a whole number, 0 or more.', { integer: true }),
   placement_ctc: numberBetween(0, 1000, 'Enter the package in LPA, e.g. 12.5.'),
@@ -48,6 +51,8 @@ export default function EditStudentModal({
     roll_number: student.roll_number,
     branch: student.branch,
     batch_year: String(student.batch_year),
+    programme: student.programme ?? '',
+    semester: student.semester != null ? String(student.semester) : '',
     cgpa: student.cgpa != null ? String(student.cgpa) : '',
     backlogs: String(student.backlogs),
     skills: student.skills ?? '',
@@ -76,6 +81,8 @@ export default function EditStudentModal({
         roll_number: form.roll_number,
         branch: form.branch,
         batch_year: Number(form.batch_year),
+        programme: form.programme.trim() || null,
+        semester: form.semester === '' ? null : Number(form.semester),
         cgpa: form.cgpa === '' ? null : Number(form.cgpa),
         backlogs: form.backlogs === '' ? 0 : Number(form.backlogs),
         skills: form.skills || null,
@@ -201,6 +208,33 @@ function EditStudentBody({
             />
           )}
         </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Programme" name="programme" optional error={errors.programme} hint="Decides which roles are suggested">
+            {(p) => (
+              <input
+                {...p}
+                value={form.programme}
+                onChange={(e) => update('programme', e.target.value)}
+                className={inputClass(!!errors.programme)}
+                placeholder="B.Tech"
+                maxLength={80}
+              />
+            )}
+          </Field>
+          <Field label="Semester" name="semester" optional error={errors.semester}>
+            {(p) => (
+              <input
+                {...p}
+                type="number"
+                inputMode="numeric"
+                value={form.semester}
+                onChange={(e) => update('semester', e.target.value)}
+                className={inputClass(!!errors.semester)}
+                placeholder="5"
+              />
+            )}
+          </Field>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="CGPA" name="cgpa" optional error={errors.cgpa} hint="0–10 scale">
             {(p) => (

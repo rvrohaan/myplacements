@@ -128,6 +128,45 @@ def send_invite_email(
     return send_email(to, subject, html, text)
 
 
+def send_verification_email(to: str, name: str, url: str, expires_hours: int) -> str:
+    """Confirm-your-email link, for a student who signed up on their own."""
+    greeting = f"Hi {name}," if name else "Hi,"
+    expiry = _expiry_phrase(expires_hours)
+    subject = "Confirm your email for MyPlacement.AI"
+    lead = "Thanks for signing up to MyPlacement.AI. Confirm this is your email address to start using your account."
+    text = (
+        f"{greeting}\n\n{lead}\n\n"
+        f"Confirm here (the link expires in {expiry} and can be used once):\n{url}\n\n"
+        "If you didn't sign up, you can safely ignore this email - no account is created without it."
+    )
+    html = (
+        f"<p>{escape(greeting)}</p>"
+        f"<p>{escape(lead)}</p>"
+        f'<p><a href="{escape(url, quote=True)}" style="display:inline-block;padding:10px 24px;'
+        'background:#4f46e5;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">'
+        "Confirm my email</a></p>"
+        f'<p style="color:#64748b;font-size:.85em;">The link expires in {expiry} and can be used '
+        "once. If you didn't sign up, ignore this email.</p>"
+    )
+    return send_email(to, subject, html, text)
+
+
+def send_employer_approved_email(to: str, name: str, company: str, url: str) -> str:
+    """The company's recruiter account was approved: they can search now."""
+    greeting = f"Hi {name}," if name else "Hi,"
+    subject = f"{company} is approved on MyPlacement.AI"
+    lead = (f"{company}'s recruiter account is approved. You can now search students who have chosen "
+            "to be found, by the skills they've shown, and open their profiles and resumes.")
+    text = f"{greeting}\n\n{lead}\n\nSign in here:\n{url}\n"
+    html = (
+        f"<p>{escape(greeting)}</p><p>{escape(lead)}</p>"
+        f'<p><a href="{escape(url, quote=True)}" style="display:inline-block;padding:10px 24px;'
+        'background:#4f46e5;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">'
+        "Start searching</a></p>"
+    )
+    return send_email(to, subject, html, text)
+
+
 def send_daily_update_reminder(
     to: str,
     name: str,

@@ -1,26 +1,50 @@
 import { useEffect } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   MessageSquare,
   FileText,
   Target,
   Briefcase,
-  LogOut,
+  Compass,
+  CalendarCheck,
+  ListChecks,
+  SquareUser,
+  HandHeart,
+  Trophy,
   GraduationCap,
+  TrendingUp,
+  Crosshair,
+  Gem,
+  Radar,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useDriveAlerts } from '@/store/driveAlerts'
-import { cn } from '@/lib/utils'
+import { SideNav, type SideNavItem } from '@/components/ui/sidebar'
 
-const NAV = [
+const NAV: SideNavItem[] = [
   { to: '/portal', label: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/portal/plan', label: 'My Plan', icon: CalendarCheck },
+  { to: '/portal/progress', label: 'Progress', icon: TrendingUp },
+  { to: '/portal/career', label: 'Career', icon: Compass },
+  { to: '/portal/employers', label: 'Target an Employer', icon: Crosshair },
   { to: '/portal/practice', label: 'Mock Practice', icon: MessageSquare },
+  { to: '/portal/drives', label: 'Jobs & Drives', icon: Briefcase },
+  { to: '/portal/applications', label: 'Applications', icon: ListChecks },
+  { to: '/portal/achievements', label: 'Achievements', icon: Trophy },
+  { to: '/portal/passport', label: 'Passport', icon: SquareUser },
+  { to: '/portal/visibility', label: 'Get Found', icon: Radar },
+  { to: '/portal/mentoring', label: 'Mentoring', icon: HandHeart },
   { to: '/portal/skills', label: 'Skill Report', icon: Target },
   { to: '/portal/resume', label: 'Resume Review', icon: FileText },
-  { to: '/portal/drives', label: 'Jobs & Drives', icon: Briefcase },
+  { to: '/portal/subscription', label: 'Subscription', icon: Gem },
 ]
 
+/**
+ * The student portal shell: the same collapsible rail as the staff app, so the
+ * portal can keep growing without the tab strip it used to have running off
+ * the edge of the screen.
+ */
 export default function StudentLayout() {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
@@ -38,59 +62,39 @@ export default function StudentLayout() {
     navigate('/login')
   }
 
+  // A student with no college has no drives, applications or college mentors;
+  // they get the platform's job openings instead.
+  const independent = !user?.college_id
+  const COLLEGE_ONLY = ['/portal/drives', '/portal/applications', '/portal/mentoring']
+  const nav = independent
+    ? [...NAV.filter((n) => !COLLEGE_ONLY.includes(n.to)).slice(0, 4),
+       { to: '/portal/openings', label: 'Job Openings', icon: Briefcase },
+       ...NAV.filter((n) => !COLLEGE_ONLY.includes(n.to)).slice(4)]
+    : NAV
+  const items = nav.map((n) => (n.to === '/portal/drives' ? { ...n, badge: newCount } : n))
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white/70 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
+      <SideNav items={items} onLogout={handleLogout} />
+      {/* pad past the collapsed (3.05rem) rail; it overlays content when expanded on hover */}
+      <div className="flex flex-col flex-1 min-w-0 pl-[3.05rem]">
+        <header className="h-[54px] shrink-0 bg-white/70 backdrop-blur-md border-b border-gray-200/80 flex items-center justify-between px-6">
+          {/* Every portal page carries its own heading, so the header names the
+              portal rather than repeating the page title. */}
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center shadow-sm shadow-blue-500/30">
-              <GraduationCap className="w-5 h-5 text-white" />
+            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center shadow-sm shadow-blue-500/30">
+              <GraduationCap className="w-4 h-4 text-white" />
             </div>
-            <div className="leading-tight">
-              <p className="text-sm font-semibold text-gray-900">Student Portal</p>
-              <p className="text-[11px] text-gray-500">MyPlacement.AI</p>
-            </div>
+            <p className="text-sm font-semibold text-gray-900">Student Portal</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-600 hidden sm:inline">{user?.full_name}</span>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-600"
-            >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Log out</span>
-            </button>
+          <span className="text-sm text-gray-600 hidden sm:inline">{user?.full_name}</span>
+        </header>
+        <main className="flex-1 overflow-auto">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+            <Outlet />
           </div>
-        </div>
-        <nav className="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors',
-                  isActive
-                    ? 'border-primary-600 text-primary-700'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'
-                )
-              }
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-              {to === '/portal/drives' && newCount > 0 && (
-                <span className="ml-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-[11px] font-semibold leading-none">
-                  {newCount}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-      </header>
-      <main className="max-w-5xl mx-auto px-4 py-6">
-        <Outlet />
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

@@ -33,8 +33,35 @@ PUBLIC_ENDPOINTS = {
     ),
     ("GET", "/api/auth/invite/{token}"): "The token in the URL is the credential.",
     ("POST", "/api/auth/invite/{token}/accept"): "Same; this is where a password is first set.",
+    ("GET", "/api/passport/{token}"): (
+        "A student's placement passport, opened by a recruiter with no account. "
+        "The token in the URL is the credential; it is tenant-bound, revocable, "
+        "and the page carries only what the student chose to share."
+    ),
+    ("POST", "/api/auth/employer/signup"): (
+        "Self-registration for employers' HR on the recruiter host. Work email "
+        "only; the account stays inactive until its email is confirmed and sees "
+        "no student until the platform owner approves the company."
+    ),
+    ("POST", "/api/auth/employer/verify"): "The emailed token is the credential.",
+    ("POST", "/api/auth/employer/resend"): "Same response for any address; throttled.",
+    ("POST", "/api/auth/employer/forgot"): "Same response for any address; throttled.",
+    ("POST", "/api/payments/cashfree/webhook"): (
+        "Cashfree's payment notifications; Cashfree cannot sign in. Trusted only "
+        "on a valid HMAC signature, and even then the order is re-read from "
+        "Cashfree before a plan is granted."
+    ),
+    ("POST", "/api/auth/student/signup"): (
+        "Self-registration for students with no college. Student host only; the "
+        "account stays inactive until its email is confirmed, and the response "
+        "never says whether an address is already registered."
+    ),
+    ("POST", "/api/auth/student/verify"): "The emailed token is the credential; spending it activates the account.",
+    ("POST", "/api/auth/student/resend"): "Re-sends a pending confirmation link; same reply for any address, throttled.",
+    ("POST", "/api/auth/student/forgot"): "Sends a reset link to a confirmed address; same reply for any address, throttled.",
     ("POST", "/api/daily-updates/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
     ("POST", "/api/job-leads/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
+    ("POST", "/api/tech-radar/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
 }
 
 

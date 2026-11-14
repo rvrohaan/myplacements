@@ -62,7 +62,7 @@ export default function Login() {
       const user = isStudent
         ? await studentLogin(rollNumber, password)
         : await login(email, password)
-      const home = isStudent ? '/portal' : adminHost ? '/colleges' : '/dashboard'
+      const home = isStudent ? '/portal' : user.role === 'mentor' ? '/mentor' : user.role === 'recruiter' ? '/recruiter' : adminHost ? '/colleges' : '/dashboard'
       navigate(user.must_reset_password ? '/reset-password' : home)
     } catch {
       // Deliberately vague about which half was wrong — naming the field would

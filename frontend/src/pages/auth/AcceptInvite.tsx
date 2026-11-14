@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BrainCircuit, Eye, EyeOff, KeyRound, Link2Off } from 'lucide-react'
 import api from '@/lib/api'
+import { isStudentHost } from '@/lib/tenant'
 import { useAuthStore } from '@/store/authStore'
 import { Field, inputClass, useFieldErrors } from '@/components/ui/field'
 import { all, required, type Rule, type Rules } from '@/lib/validation'
@@ -96,7 +97,7 @@ export default function AcceptInvite() {
     try {
       const user = await acceptInvite(token, password)
       // Accepting signs you in, so go straight where you belong.
-      navigate(user.role === 'student' ? '/portal' : '/dashboard', { replace: true })
+      navigate(user.role === 'student' ? '/portal' : user.role === 'mentor' ? '/mentor' : user.role === 'recruiter' ? '/recruiter' : '/dashboard', { replace: true })
     } catch (err: any) {
       if (err?.response?.status === 404) {
         setDead(true) // used, expired or superseded while the form was open
@@ -124,14 +125,15 @@ export default function AcceptInvite() {
           <h2 className="text-2xl font-semibold text-gray-800">This link has expired</h2>
         </div>
         <p className="text-sm text-gray-500 mb-6">
-          Password links can be used once, and only on your college’s portal. Ask your placement
-          office to send you a new one.
+          {isStudentHost()
+            ? 'Password links can be used once and expire after a while. Ask for a new one with “Forgot password?” on the sign-in page.'
+            : 'Password links can be used once, and only on your college’s portal. Ask your placement office to send you a new one.'}
         </p>
         <button
-          onClick={() => navigate('/login')}
+          onClick={() => navigate(isStudentHost() ? '/forgot-password' : '/login')}
           className="w-full min-h-[44px] bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 rounded-lg text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         >
-          Go to sign in
+          {isStudentHost() ? 'Get a new link' : 'Go to sign in'}
         </button>
       </Shell>
     )

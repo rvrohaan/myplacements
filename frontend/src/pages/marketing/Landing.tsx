@@ -3,6 +3,7 @@ import {
   BarChart3,
   Bot,
   GraduationCap,
+  Briefcase,
   Home,
   IndianRupee,
   LayoutGrid,
@@ -21,6 +22,8 @@ import { HowItWorks, type HowItWorksStep } from '@/components/ui/how-it-works'
 import { StaggerTestimonials, type TestimonialItem } from '@/components/ui/stagger-testimonials'
 import PricingTable, { type Plan } from '@/components/ui/modern-pricing-table'
 import FindPortalModal from '@/pages/marketing/FindPortalModal'
+import { PortalSpotlight, RecruiterPreview, StudentPreview } from '@/pages/marketing/PortalSpotlight'
+import { recruiterPortalUrl, studentPortalUrl } from '@/lib/tenant'
 
 // Public marketing home page, served on the apex domain (myplacements.in).
 // Colleges live on their own subdomains; this page just sells the product.
@@ -181,10 +184,66 @@ const PLANS: Plan[] = [
   },
 ]
 
+const STUDENT_POINTS = [
+  {
+    title: 'Role readiness score',
+    text: 'See how ready you are for your target role across technical, aptitude, communication, resume, projects and interview skills.',
+  },
+  {
+    title: '30-day plan & daily coach',
+    text: 'A personal prep plan with one clear task for today, built around your weakest areas.',
+  },
+  {
+    title: 'AI mock interviews & GD',
+    text: 'HR, technical and behavioural rounds — answer out loud and get feedback on content and delivery. Practise group discussions too.',
+  },
+  {
+    title: 'Resume review & skill gaps',
+    text: 'AI feedback on your resume and a report on the skills your target companies expect.',
+  },
+  {
+    title: 'Placement passport',
+    text: 'A shareable profile where every skill and achievement is labelled verified, college-confirmed or self-reported.',
+  },
+  {
+    title: 'Get found by recruiters',
+    text: 'Opt in and verified companies can discover you by your skills. Opt out any time and access is revoked.',
+  },
+]
+
+const RECRUITER_POINTS = [
+  {
+    title: 'Search by skill',
+    text: 'Find students across colleges by the skills you need — not by which campus you happened to visit.',
+  },
+  {
+    title: 'Know what is proven',
+    text: 'Every skill shows whether it was verified, confirmed by the college or self-reported.',
+  },
+  {
+    title: 'Only willing candidates',
+    text: 'Every student in the pool chose to be found, and their college allowed it.',
+  },
+  {
+    title: 'Open, shortlist, reach out',
+    text: 'Search cards stay anonymous; open a profile to see name, email, resume and placement passport, then shortlist.',
+  },
+  {
+    title: 'Verified companies only',
+    text: 'Sign up with your work email. We approve each company before it can search.',
+  },
+  {
+    title: 'Start free',
+    text: 'Open 10 new profiles a month for free; upgrade your company plan when you need more.',
+  },
+]
+
 // Section id -> nav item name, in page order.
 const SECTION_NAV: Array<[string, string]> = [
   ['hero', 'Home'],
   ['features', 'Features'],
+  ['for-students', 'For Students'],
+  ['for-recruiters', 'For Recruiters'],
   ['how-it-works', 'How It Works'],
   ['testimonials', 'Testimonials'],
   ...(SHOW_PRICING ? ([['pricing', 'Pricing']] as Array<[string, string]>) : []),
@@ -237,6 +296,8 @@ export default function Landing() {
             action: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
           },
           { name: 'Features', icon: LayoutGrid, action: scrollTo('features') },
+          { name: 'For Students', icon: GraduationCap, action: scrollTo('for-students') },
+          { name: 'For Recruiters', icon: Briefcase, action: scrollTo('for-recruiters') },
           { name: 'How It Works', icon: ListChecks, action: scrollTo('how-it-works') },
           { name: 'Testimonials', icon: Quote, action: scrollTo('testimonials') },
           ...(SHOW_PRICING
@@ -256,7 +317,7 @@ export default function Landing() {
         subtitle="One platform for placement cells to manage companies, drives, students and training — with AI that allocates officers, reviews resumes and coaches students for interviews."
         buttons={{
           primary: { text: 'Find Your Portal', onClick: () => setFinderOpen(true) },
-          secondary: { text: 'Learn More', onClick: scrollTo('features') },
+          secondary: { text: 'Students: start free', onClick: () => { window.location.href = studentPortalUrl('/signup') } },
         }}
       />
       </section>
@@ -269,8 +330,38 @@ export default function Landing() {
         features={FEATURES}
       />
 
+      <PortalSpotlight
+        id="for-students"
+        badge="Student Portal"
+        icon={GraduationCap}
+        heading="Your personal placement coach"
+        subheading="Learn, prepare and get placed. Use it through your college's MyPlacements portal — or, if your college isn't on MyPlacements yet, sign up on your own for free."
+        points={STUDENT_POINTS}
+        primary={{ text: 'Sign up free', href: studentPortalUrl('/signup') }}
+        secondary={{ text: 'Student sign in', href: studentPortalUrl('/login') }}
+        note="Already have a login from your college? Use Find Portal to reach your college's site."
+        preview={<StudentPreview />}
+        className="bg-black"
+      />
+
+      <PortalSpotlight
+        id="for-recruiters"
+        badge="Recruiter Portal"
+        icon={Briefcase}
+        heading="Hire students by what they can do"
+        subheading="Search opted-in students from colleges across the country by skill, see which skills are proven, and shortlist the right candidates — no campus visit needed."
+        points={RECRUITER_POINTS}
+        primary={{ text: 'Create a recruiter account', href: recruiterPortalUrl('/signup') }}
+        secondary={{ text: 'Recruiter sign in', href: recruiterPortalUrl('/login') }}
+        note="Work email required. Accounts are approved before search is unlocked."
+        preview={<RecruiterPreview />}
+        reverse
+        className="bg-gray-950"
+      />
+
       <HowItWorks
         id="how-it-works"
+        className="bg-black"
         heading="Up and running in three steps"
         subheading="From onboarding to placement reports — the whole cycle lives in one place."
         steps={STEPS}
@@ -295,9 +386,17 @@ export default function Landing() {
       <footer className="border-t border-white/10 bg-gray-950 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
           <span>© {new Date().getFullYear()} MyPlacements. All rights reserved.</span>
-          <button onClick={() => setFinderOpen(true)} className="text-blue-400 hover:text-blue-300">
-            Find your college portal →
-          </button>
+          <div className="flex items-center gap-5">
+            <a href={studentPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
+              Students: sign up free →
+            </a>
+            <a href={recruiterPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
+              Recruiters: hire here →
+            </a>
+            <button onClick={() => setFinderOpen(true)} className="text-blue-400 hover:text-blue-300">
+              Find your college portal →
+            </button>
+          </div>
         </div>
       </footer>
 

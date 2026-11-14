@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.links import tenant_url
+from app.core.links import recruiter_url, student_url, tenant_url
 from app.models.college import College
 from app.models.invite import InvitePurpose, UserInvite
 from app.models.user import User, UserRole
@@ -23,6 +23,16 @@ from app.services import notifications
 # 32 bytes of entropy, URL-safe. Guessing is not a threat model at this size,
 # which is what lets the link stand in for a password.
 _TOKEN_BYTES = 32
+
+
+def is_independent_student(user: User) -> bool:
+    """A student who signed up on their own, belonging to no college."""
+    return user.role == UserRole.STUDENT and user.college_id is None
+
+
+def is_employer(user: User) -> bool:
+    """HR on the open recruiter portal."""
+    return user.role == UserRole.EMPLOYER
 
 
 def hash_token(raw: str) -> str:
@@ -85,13 +95,19 @@ def resolve_invite(db: Session, raw: str) -> UserInvite | None:
     return invite
 
 
-def invite_url(token: str, college: College | None) -> str:
+def invite_url(token: str, college: College | None, *, independent_student: bool = False,
+               employer: bool = False) -> str:
     """The link to put in the message.
 
     It has to point at the tenant the account belongs to, because that is the
-    only host where the account can sign in (see auth.login). Accounts with no
-    college are platform admins, who live on the console subdomain.
+    only host where the account can sign in (see auth.login). College-less
+    accounts are platform admins (the console subdomain), independent
+    students (the student portal) or employers (the recruiter portal).
     """
+    if employer:
+        return recruiter_url(f"/accept-invite/{token}")
+    if independent_student:
+        return student_url(f"/accept-invite/{token}")
     return tenant_url(college, f"/accept-invite/{token}")
 
 
@@ -125,7 +141,8 @@ def issue_and_deliver(
         if user.college_id
         else None
     )
-    url = invite_url(raw, college)
+    url = invite_url(raw, college, independent_student=is_independent_student(user),
+                     employer=is_employer(user))
     invite.email_status = notifications.send_invite_email(
         to=user.email,
         name=user.full_name,

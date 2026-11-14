@@ -7,7 +7,13 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_roles
 from app.core.security import create_access_token, get_password_hash, verify_password
-from app.core.tenant import get_current_college, get_optional_college, is_admin_host
+from app.core.tenant import (
+    get_current_college,
+    get_optional_college,
+    is_admin_host,
+    is_recruiter_host,
+    is_student_host,
+)
 from app.models.college import College
 from app.models.invite import InvitePurpose, UserInvite
 from app.models.student import Student
@@ -25,7 +31,7 @@ from app.schemas.user import (
     UserCreate,
     UserOut,
 )
-from app.services.invites import resolve_invite
+from app.services.invites import is_employer, is_independent_student, resolve_invite
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -41,14 +47,26 @@ def login(
     if not user or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     if not user.is_active:
+        # The password was right, so saying why is safe - and an unconfirmed
+        # sign-up needs to know to look for the email, not that it was banned.
+        self_signed_up = ((is_independent_student(user) and is_student_host(request))
+                          or (is_employer(user) and is_recruiter_host(request)))
+        if self_signed_up and user.email_verified_at is None:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="Confirm your email first - we sent you a link when you signed up.")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled")
 
     # The host decides where you may sign in. SUPER_ADMIN signs in on the platform
-    # console (admin.myplacements.in); everyone else on their own college subdomain.
-    # The apex and unknown subdomains accept no logins. Always return the same 401
-    # as a bad password so we don't leak which emails exist or where.
+    # console (admin.myplacements.in); a student with no college on the student
+    # portal (students.myplacements.in); everyone else on their own college
+    # subdomain. The apex and unknown subdomains accept no logins. Always return
+    # the same 401 as a bad password so we don't leak which emails exist or where.
     if user.role == UserRole.SUPER_ADMIN:
         allowed = is_admin_host(request)
+    elif is_student_host(request):
+        allowed = is_independent_student(user)
+    elif is_recruiter_host(request):
+        allowed = is_employer(user)
     else:
         allowed = college is not None and user.college_id == college.id
     if not allowed:
@@ -191,7 +209,9 @@ def reset_password(
 # Saying which would turn the endpoint into an oracle for guessing tokens.
 _BAD_LINK = HTTPException(
     status_code=status.HTTP_404_NOT_FOUND,
-    detail="This link is no longer valid. Ask your administrator to send a new one.",
+    # Neutral on who to ask: a college account asks its placement office, a
+    # student who signed up alone asks for a new link with "Forgot password?".
+    detail="This link is no longer valid. Request a new one to continue.",
 )
 
 
@@ -204,14 +224,21 @@ def _invite_for_request(
     invite = resolve_invite(db, token)
     if not invite:
         raise _BAD_LINK
+    user = db.query(User).filter(User.id == invite.user_id).first()
     if invite.college_id is not None:
         if college is None or college.id != invite.college_id:
             raise _BAD_LINK
+    elif user is not None and is_independent_student(user):
+        # A student with no college lives on the student portal.
+        if not is_student_host(request):
+            raise _BAD_LINK
+    elif user is not None and is_employer(user):
+        if not is_recruiter_host(request):
+            raise _BAD_LINK
     elif not is_admin_host(request):
-        # College-less accounts are platform admins, who live on the console.
+        # Any other college-less account is a platform admin, on the console.
         raise _BAD_LINK
 
-    user = db.query(User).filter(User.id == invite.user_id).first()
     # A disabled account must not be walked back in through an old link; an
     # admin re-enabling it sends a fresh one.
     if not user or not user.is_active:

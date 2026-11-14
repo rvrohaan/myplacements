@@ -9,6 +9,9 @@ import EditStudentModal from './EditStudentModal'
 import PlacementPackageModal from './PlacementPackageModal'
 import StudentGapReportModal from './StudentGapReportModal'
 import EnableLoginModal from './EnableLoginModal'
+import OpenRecruitersSetting from './OpenRecruitersSetting'
+import { ADMIN_ROLES } from '@/routes/guards'
+import { useAuthStore } from '@/store/authStore'
 import StatusSelect, { type StatusOption } from '@/components/StatusSelect'
 import ImportExportControls from '@/components/ImportExportControls'
 import { useToast } from '@/components/ui/toast'
@@ -72,6 +75,7 @@ const selectClass =
 
 export default function Students() {
   const toast = useToast()
+  const isLeadership = useAuthStore((s) => !!s.user && ADMIN_ROLES.includes(s.user.role))
   const [students, setStudents] = useState<Student[]>([])
   // What's typed vs. what's been sent to the server (debounced, see below).
   const [searchInput, setSearchInput] = useState('')
@@ -259,6 +263,7 @@ export default function Students() {
 
   return (
     <div className="space-y-4">
+      {isLeadership && <OpenRecruitersSetting />}
       <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center">
         <div className="flex flex-wrap items-center gap-2 flex-1">
           <div className="relative flex-1 min-w-[220px] max-w-sm">

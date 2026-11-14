@@ -23,7 +23,7 @@ from app.schemas.student import (
 from app.services.ai_service import generate_student_gap_report
 from app.services.invites import issue_and_deliver
 from app.services.excel_io import XLSX_MEDIA_TYPE, Column, build_workbook, parse_rows
-from app.services import skills
+from app.services import achievements, skills
 from app.services.placement import LIVE_STATUSES
 from app.services.student_scoring import assess
 
@@ -190,6 +190,8 @@ STUDENT_IMPORT_COLUMNS = [
     Column("roll_number", "roll_number", required=True),
     Column("branch", "branch", required=True),
     Column("batch_year", "batch_year", kind="int", required=True),
+    Column("programme", "programme"),
+    Column("semester", "semester", kind="int"),
     Column("cgpa", "cgpa", kind="float"),
     Column("backlogs", "backlogs", kind="int"),
     Column("skills", "skills"),
@@ -546,12 +548,26 @@ def update_student(
     # replaces only their own rows: a skill the student earned in training is not
     # theirs to delete.
     new_skills = provided.pop("skills", None)
+    # The same for projects, internships and certifications: they are a cache of
+    # achievement rows (services/achievements.py), so an edit is reconciled into
+    # rows rather than assigned. Only a field that actually changed is touched,
+    # so saving the form for an unrelated edit does not churn the rows.
+    new_items = {
+        kind: provided.pop(column)
+        for kind, column in (("project", "projects"), ("internship", "internships"),
+                             ("certification", "certifications"))
+        if column in provided and (provided[column] or None) != getattr(student, column)
+    }
+    for column in ("projects", "internships", "certifications"):
+        provided.pop(column, None)
 
     for field, value in provided.items():
         setattr(student, field, value)
     if new_skills is not None:
         skills.record(db, student, new_skills, source=skills.OFFICER,
                       evidence=f"Entered by {current_user.full_name or current_user.email}")
+    for kind, text in new_items.items():
+        achievements.record_text(db, student, kind, text)
     # A package only makes sense for a placed student; clear it otherwise.
     if student.placement_status != PlacementStatus.PLACED:
         student.placement_ctc = None

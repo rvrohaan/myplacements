@@ -1,12 +1,14 @@
 """Scheduler tick for the unattended jobs. Run this hourly.
 
-Two endpoints are called in turn:
+Three endpoints are called in turn:
 
   * POST /api/daily-updates/cron/run - works out per college whether a filing
     reminder or the leadership digest is due, from that college's own cutoff.
   * POST /api/job-leads/cron/run - runs the day's web scan for new job and
     internship postings: one search for the whole platform, once a day, and only
     while a super_admin has the daily scan switched on (it ships switched off).
+  * POST /api/tech-radar/cron/run - the weekly TechRadar read of employers'
+    engineering blogs and newsrooms; switched off until a super_admin starts it.
 
 Safe to run more often than needed and safe to retry: both endpoints keep a run
 log, so a repeated tick sends nothing twice and searches nothing twice.
@@ -36,6 +38,7 @@ DEFAULT_ORIGIN = "https://admin.myplacements.in"
 TICKS = [
     ("/api/daily-updates/cron/run", 120),
     ("/api/job-leads/cron/run", 60),
+    ("/api/tech-radar/cron/run", 60),
 ]
 
 

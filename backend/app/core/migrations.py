@@ -282,6 +282,46 @@ _MIGRATIONS = [
      WHERE o.drive_id = d.id
        AND o.company_id IS NULL
     """,
+    # Student placement coach: career goals on the student (the coach's own
+    # tables - practice_attempts, prep_plans, prep_kits - come from create_all).
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS career_targets JSON",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS career_goal TEXT",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS interests TEXT",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS expected_ctc DOUBLE PRECISION",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS career_recommendations JSON",
+    # Who shortlisted a participant, and how the row came to exist - a
+    # recruiter can shortlist an eligible student who never applied.
+    "ALTER TABLE drive_participants ADD COLUMN IF NOT EXISTS source VARCHAR(16)",
+    "ALTER TABLE drive_participants ADD COLUMN IF NOT EXISTS shortlisted_by_id INTEGER REFERENCES users(id)",
+    "ALTER TABLE drive_participants ADD COLUMN IF NOT EXISTS shortlisted_at TIMESTAMP",
+    # Placement passport share link.
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS passport_token VARCHAR(64)",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS passport_settings JSON",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS passport_views INTEGER DEFAULT 0",
+    # Multidisciplinary colleges: the degree a student is on, and their semester.
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS programme VARCHAR(80)",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS semester INTEGER",
+    # Independent students (students.myplacements.in): no roll number, and an
+    # email they confirm themselves.
+    "ALTER TABLE students ALTER COLUMN roll_number DROP NOT NULL",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP",
+    "CREATE UNIQUE INDEX IF NOT EXISTS ix_students_passport_token ON students (passport_token)",
+    # Open recruiter portal: students opt in to being found, colleges allow it,
+    # and plans and payments can belong to an employer's company.
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS open_to_recruiters BOOLEAN NOT NULL DEFAULT FALSE",
+    "ALTER TABLE students ADD COLUMN IF NOT EXISTS open_to_recruiters_since TIMESTAMP",
+    "ALTER TABLE colleges ADD COLUMN IF NOT EXISTS allow_open_recruiters BOOLEAN NOT NULL DEFAULT FALSE",
+    "ALTER TABLE plan_grants ADD COLUMN IF NOT EXISTS org_id INTEGER REFERENCES hiring_orgs(id) ON DELETE CASCADE",
+    "ALTER TABLE payment_orders ADD COLUMN IF NOT EXISTS org_id INTEGER REFERENCES hiring_orgs(id) ON DELETE CASCADE",
+    "ALTER TABLE payment_orders ALTER COLUMN student_id DROP NOT NULL",
+    # TechRadar: the company's own sources, and the platform's weekly switch.
+    "ALTER TABLE companies ADD COLUMN IF NOT EXISTS tech_stack TEXT",
+    "ALTER TABLE companies ADD COLUMN IF NOT EXISTS careers_url VARCHAR(500)",
+    "ALTER TABLE companies ADD COLUMN IF NOT EXISTS engineering_blog_url VARCHAR(500)",
+    "ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS tech_radar_schedule_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+    # One scheduled run a week; on-demand runs (triggered_by_id set) are not limited by it.
+    "CREATE UNIQUE INDEX IF NOT EXISTS uq_tech_radar_scheduled_week ON tech_radar_scans (week) "
+    "WHERE triggered_by_id IS NULL",
 ]
 
 # New values for existing native enum types. Stored labels are the enum *member
@@ -292,6 +332,12 @@ _ENUM_VALUES = [
     ("participantstatus", "WITHDRAWN"),
     # Rollup status for a student mid-way through the interview rounds.
     ("participantstatus", "IN_PROCESS"),
+    # External mentors (alumni, industry) for the student mentoring module.
+    ("userrole", "MENTOR"),
+    # Employer recruiters (recruiter access).
+    ("userrole", "RECRUITER"),
+    # HR on the open recruiter portal.
+    ("userrole", "EMPLOYER"),
 ]
 
 

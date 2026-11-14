@@ -109,6 +109,8 @@ class ParticipantOut(BaseModel):
     rejection_reason: Optional[str] = None
     resume_url: Optional[str] = None
     registered_at: datetime
+    source: Optional[str] = None
+    shortlisted_at: Optional[datetime] = None
     student_name: Optional[str] = None
     roll_number: Optional[str] = None
     branch: Optional[str] = None
