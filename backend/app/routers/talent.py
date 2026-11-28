@@ -1,6 +1,6 @@
 """The open recruiter portal, and the switches that decide who it can see.
 
-* ``/talent``: employers (recruiters.myplacements.in). Their own account any
+* ``/talent``: employers (recruiters.myjobcoach.in). Their own account any
   time; searching, opening profiles and the shortlist only once the platform
   owner has approved their company.
 * ``/portal/me/visibility``: a student turns "Let recruiters find me" on or

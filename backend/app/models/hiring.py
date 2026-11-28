@@ -1,4 +1,4 @@
-"""Employers on the open recruiter portal (recruiters.myplacements.in).
+"""Employers on the open recruiter portal (recruiters.myjobcoach.in).
 
 Distinct from ``models.recruiter``: those recruiters are invited by a college
 for that college's drives. These come on their own, from any company, and see

@@ -48,7 +48,7 @@ export default function OpenRecruitersSetting() {
         <p className="text-sm font-medium text-gray-900">Outside recruiters</p>
         <p className="text-xs text-gray-500">
           {data.allowed
-            ? `Students may choose to be found by employers on MyPlacement.AI's recruiter portal. ${data.students_opted_in} have.`
+            ? `Students may choose to be found by employers on MyJobCoach's recruiter portal. ${data.students_opted_in} have.`
             : 'Off: your students can’t be found by employers outside your own drives.'}
         </p>
       </div>

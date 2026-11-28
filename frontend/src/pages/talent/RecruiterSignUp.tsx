@@ -42,7 +42,7 @@ export default function RecruiterSignUp() {
           <MailCheck className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-gray-700">
             We’ve sent a link to <strong>{sentTo}</strong>. Click it to confirm your email. If your company is new to
-            MyPlacement.AI, we’ll check it and email you when you can start searching — usually within a working day.
+            MyJobCoach, we’ll check it and email you when you can start searching — usually within a working day.
           </p>
         </div>
         <p className="mt-5 text-sm text-gray-500">Already confirmed? <Link to="/login" className="text-primary-600 hover:underline">Sign in</Link></p>
@@ -51,7 +51,7 @@ export default function RecruiterSignUp() {
   }
 
   return (
-    <AuthCard title="Hire on MyPlacement.AI"
+    <AuthCard title="Hire on MyJobCoach"
       subtitle="Find students and graduates by the skills they’ve shown, with what their college and training verified marked as such.">
       <form onSubmit={submit} noValidate className="space-y-3">
         <label className="block">

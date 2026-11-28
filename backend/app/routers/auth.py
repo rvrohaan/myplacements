@@ -57,8 +57,8 @@ def login(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disabled")
 
     # The host decides where you may sign in. SUPER_ADMIN signs in on the platform
-    # console (admin.myplacements.in); a student with no college on the student
-    # portal (students.myplacements.in); everyone else on their own college
+    # console (admin.myjobcoach.in); a student with no college on the student
+    # portal (students.myjobcoach.in); everyone else on their own college
     # subdomain. The apex and unknown subdomains accept no logins. Always return
     # the same 401 as a bad password so we don't leak which emails exist or where.
     if user.role == UserRole.SUPER_ADMIN:

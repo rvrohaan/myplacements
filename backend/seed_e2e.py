@@ -45,7 +45,7 @@ PASSWORD = "e2e-password-123"
 COLLEGE_CODE = "e2e"
 OTHER_COLLEGE_CODE = "rival"
 
-OWNER_EMAIL = "owner@myplacements.in"
+OWNER_EMAIL = "owner@myjobcoach.in"
 HEAD_EMAIL = "head@e2e.example.com"
 OFFICER_EMAIL = "officer@e2e.example.com"
 RIVAL_HEAD_EMAIL = "head@rival.example.com"

@@ -31,7 +31,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_ORIGIN = "https://admin.myplacements.in"
+DEFAULT_ORIGIN = "https://admin.myjobcoach.in"
 
 # (path, timeout). The digest builds a week of history for every college before
 # it sends. The scan tick only claims the day's runs and queues them - the

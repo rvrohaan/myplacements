@@ -1,4 +1,4 @@
-"""Sign-up for employers' HR on the open recruiter portal (recruiters.myplacements.in).
+"""Sign-up for employers' HR on the open recruiter portal (recruiters.myjobcoach.in).
 
 The same shape as the student sign-up (``routers.student_accounts``): an
 account works only once its email is confirmed by link, and no response ever

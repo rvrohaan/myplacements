@@ -1,4 +1,4 @@
-"""The open recruiter portal (recruiters.myplacements.in).
+"""The open recruiter portal (recruiters.myjobcoach.in).
 
 Student data leaves the college here, to companies nobody at the college
 chose, so the edges are the point: only work emails, nothing visible until the

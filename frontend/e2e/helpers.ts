@@ -5,7 +5,7 @@ export const SEED = {
   password: 'e2e-password-123',
   tenant: 'e2e',
   rival: 'rival',
-  owner: 'owner@myplacements.in',
+  owner: 'owner@myjobcoach.in',
   head: 'head@e2e.example.com',
   officer: 'officer@e2e.example.com',
   rivalHead: 'head@rival.example.com',

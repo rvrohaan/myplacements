@@ -52,45 +52,45 @@ beforeEach(() => {
 
 describe('home', () => {
   it('is the dashboard on a college subdomain', () => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     expect(home()).toBe('/dashboard')
   })
 
   it('is the college list on the platform console', () => {
     // The console manages colleges; it has no dashboard of its own.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     expect(home()).toBe('/colleges')
   })
 
   it('is read at call time, not frozen at import', () => {
     // The regression the extraction fixed: as a module-level constant this
     // was decided once, by whichever host happened to load the bundle.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     expect(home()).toBe('/colleges')
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     expect(home()).toBe('/dashboard')
   })
 })
 
 describe('isApex', () => {
   it('is true on the bare apex', () => {
-    setHost('myplacements.in')
+    setHost('myjobcoach.in')
     expect(isApex()).toBe(true)
   })
 
   it('is true on www, which is an alias of it', () => {
-    setHost('www.myplacements.in')
+    setHost('www.myjobcoach.in')
     expect(isApex()).toBe(true)
   })
 
   it('is false on a college subdomain', () => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     expect(isApex()).toBe(false)
   })
 
   it('is false on the console', () => {
     // The console is not the marketing site; it is an app.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     expect(isApex()).toBe(false)
   })
 })
@@ -152,7 +152,7 @@ describe('StudentRoute', () => {
   })
 
   it('sends staff back to their own home', () => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     signIn(fakeUser({ role: 'placement_officer' }))
     renderGuard(<StudentRoute>{guarded}</StudentRoute>)
     expect(screen.getByText('college dashboard')).toBeInTheDocument()
@@ -174,7 +174,7 @@ describe('AdminRoute', () => {
   const admin: UserRole[] = ['super_admin', 'principal', 'pro_chancellor', 'deputy_pro_chancellor']
 
   it.each(admin)('lets %s through', (role) => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     signIn(fakeUser({ role }))
     renderGuard(<AdminRoute>{guarded}</AdminRoute>)
     expect(screen.getByText('the guarded page')).toBeInTheDocument()
@@ -183,7 +183,7 @@ describe('AdminRoute', () => {
   it.each<UserRole>(['placement_officer', 'department_coordinator'])(
     'turns %s away',
     (role) => {
-      setHost('rit.myplacements.in')
+      setHost('rit.myjobcoach.in')
       signIn(fakeUser({ role }))
       renderGuard(<AdminRoute>{guarded}</AdminRoute>)
       expect(screen.getByText('college dashboard')).toBeInTheDocument()
@@ -192,7 +192,7 @@ describe('AdminRoute', () => {
 
   it('turns away a visitor with no user loaded yet', () => {
     // The store holds null between a page load and /auth/me resolving.
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     renderGuard(<AdminRoute>{guarded}</AdminRoute>)
     expect(screen.getByText('college dashboard')).toBeInTheDocument()
   })
@@ -208,7 +208,7 @@ describe('AdminRoute', () => {
 
 describe('CollegeRoute', () => {
   it('shows college data on a college subdomain', () => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     renderGuard(<CollegeRoute>{guarded}</CollegeRoute>)
     expect(screen.getByText('the guarded page')).toBeInTheDocument()
   })
@@ -216,7 +216,7 @@ describe('CollegeRoute', () => {
   it('redirects to People on the console', () => {
     // The console has no college of its own, so a students or drives page
     // there would query a tenant that does not exist.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     renderGuard(<CollegeRoute>{guarded}</CollegeRoute>)
     expect(screen.getByText('people page')).toBeInTheDocument()
   })
@@ -224,13 +224,13 @@ describe('CollegeRoute', () => {
 
 describe('ConsoleRoute', () => {
   it('shows console pages on the console', () => {
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     renderGuard(<ConsoleRoute>{guarded}</ConsoleRoute>)
     expect(screen.getByText('the guarded page')).toBeInTheDocument()
   })
 
   it('sends a college host home instead', () => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     renderGuard(<ConsoleRoute>{guarded}</ConsoleRoute>)
     expect(screen.getByText('college dashboard')).toBeInTheDocument()
   })
@@ -238,7 +238,7 @@ describe('ConsoleRoute', () => {
   it('is the exact complement of CollegeRoute', () => {
     // Every page is one or the other; a host that satisfied both, or neither,
     // would mean a page that renders twice or not at all.
-    for (const host of ['rit.myplacements.in', 'admin.myplacements.in']) {
+    for (const host of ['rit.myjobcoach.in', 'admin.myjobcoach.in']) {
       setHost(host)
       const onConsole = host.startsWith('admin.')
       expect(onConsole).toBe(home() === '/colleges')
@@ -269,7 +269,7 @@ describe('RecruiterRoute', () => {
   })
 
   it('sends staff to their own home', () => {
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     signIn(fakeUser({ role: 'placement_officer' }))
     renderGuard(<RecruiterRoute>{guarded}</RecruiterRoute>)
     expect(screen.getByText('college dashboard')).toBeInTheDocument()

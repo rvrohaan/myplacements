@@ -46,7 +46,7 @@ export default function Visibility() {
           <Radar className="w-6 h-6 text-primary-600" />Get found by recruiters
         </h1>
         <p className="text-sm text-gray-500 mt-1 max-w-2xl">
-          Companies hiring on MyPlacement.AI search for students by skill. We check every company before it can search.
+          Companies hiring on MyJobCoach search for students by skill. We check every company before it can search.
         </p>
       </div>
 

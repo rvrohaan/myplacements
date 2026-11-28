@@ -19,7 +19,7 @@ import os
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "test-secret-key-not-used-anywhere-real"
 os.environ["ENVIRONMENT"] = "test"
-os.environ["BASE_DOMAIN"] = "myplacements.in"
+os.environ["BASE_DOMAIN"] = "myjobcoach.in"
 # Production-shaped links, whatever a developer's .env points them at locally.
 os.environ["LINK_SCHEME"] = "https"
 os.environ["LINK_BASE_DOMAIN"] = ""
@@ -156,7 +156,7 @@ def make_client(db):
     """Build a client bound to a specific host.
 
     The host is the tenant: ``make_client("rit")`` talks to
-    ``rit.myplacements.in`` and exercises the real ``Host``-header resolution in
+    ``rit.myjobcoach.in`` and exercises the real ``Host``-header resolution in
     ``app.core.tenant`` rather than stubbing the college dependency.
 
     Note the absence of a ``with`` block. Entering ``TestClient`` as a context
@@ -165,7 +165,7 @@ def make_client(db):
     """
 
     def _make(subdomain: str | None = None) -> TestClient:
-        host = f"{subdomain}.myplacements.in" if subdomain else "myplacements.in"
+        host = f"{subdomain}.myjobcoach.in" if subdomain else "myjobcoach.in"
         return TestClient(fastapi_app, base_url=f"http://{host}")
 
     fastapi_app.dependency_overrides[get_db] = lambda: db
@@ -245,7 +245,7 @@ def _reset_factory_counter():
 
 @pytest.fixture
 def college(db):
-    """The default tenant. Reachable at rit.myplacements.in."""
+    """The default tenant. Reachable at rit.myjobcoach.in."""
     return factories.make_college(db, code="rit", name="RIT")
 
 

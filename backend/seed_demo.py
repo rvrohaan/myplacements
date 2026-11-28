@@ -6,7 +6,7 @@ Run from the backend dir (with the venv active and Postgres up):
 
 Then open each portal in the browser:
 
-    http://admin.localhost:5173    login: owner@myplacements.in / demo1234  (platform console)
+    http://admin.localhost:5173    login: owner@myjobcoach.in / demo1234  (platform console)
     http://rit.localhost:5173      login: head@rit.edu          / demo1234
     http://bmsce.localhost:5173    login: head@bmsce.edu         / demo1234
 
@@ -36,7 +36,7 @@ def _logo_url(name: str, color: str) -> str:
     return f"https://ui-avatars.com/api/?name={label}&background={color}&color=fff&size=128&bold=true"
 
 
-SUPER_ADMIN_EMAIL = "owner@myplacements.in"
+SUPER_ADMIN_EMAIL = "owner@myjobcoach.in"
 
 # A few demo students per college with login already enabled (password = demo1234)
 # so the student portal can be tried immediately. (roll, name, branch, cgpa, skills)
@@ -88,7 +88,7 @@ def seed() -> None:
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        # Platform owner — signs in at admin.myplacements.in, has no college.
+        # Platform owner — signs in at admin.myjobcoach.in, has no college.
         if db.query(User).filter(User.email == SUPER_ADMIN_EMAIL).first() is None:
             db.add(
                 User(

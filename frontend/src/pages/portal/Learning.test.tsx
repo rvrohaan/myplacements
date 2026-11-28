@@ -12,7 +12,7 @@ const SQL = { id: 3, slug: 'sqlbolt', title: 'SQLBolt', provider: 'SQLBolt', url
   about: 'Interactive SQL lessons.', skills: ['SQL'], hours: 3, cost: 'free', state: null }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student' }))
 })
 

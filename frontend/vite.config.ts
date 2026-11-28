@@ -13,7 +13,7 @@ export default defineConfig({
     port: Number(process.env.PORT) || 5173,
     // Allow tenant subdomains in dev, e.g. http://rit.localhost:5173.
     // *.localhost resolves to 127.0.0.1 in modern browsers with no hosts edit.
-    allowedHosts: ['.localhost', '.myplacements.in'],
+    allowedHosts: ['.localhost', '.myjobcoach.in'],
     proxy: {
       '/api': {
         // Overridable so a second backend (another branch, another agent) can be

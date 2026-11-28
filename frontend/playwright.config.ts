@@ -78,7 +78,7 @@ export default defineConfig({
         DATABASE_URL: E2E_DATABASE_URL,
         SECRET_KEY: 'e2e-secret-not-used-anywhere-real',
         ENVIRONMENT: 'test',
-        BASE_DOMAIN: 'myplacements.in',
+        BASE_DOMAIN: 'myjobcoach.in',
         // Empty so the AI and email paths stay in their "not configured"
         // branch: an E2E run must not spend credit or send mail.
         ANTHROPIC_API_KEY: '',

@@ -21,7 +21,7 @@ const PROBLEM = {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student' }))
   runCode.mockReset()
 })

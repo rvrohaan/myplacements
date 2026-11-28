@@ -571,7 +571,7 @@ function InvitePanel({
         <WhatsAppButton message={message} className="px-2" />
         <EmailButton
           to={invite.email}
-          subject="Your MyPlacement.AI account"
+          subject="Your MyJobCoach account"
           body={message}
           className="px-2"
         />

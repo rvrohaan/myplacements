@@ -23,7 +23,7 @@ export function selfServePortal(): SelfServePortal {
       audience: 'For recruiters',
       home: '/talent',
       signInSubtitle: 'Sign in to find students by their skills',
-      elsewhere: 'Hiring through a college that uses MyPlacement.AI? Use the sign-in its placement office sent you.',
+      elsewhere: 'Hiring through a college that uses MyJobCoach? Use the sign-in its placement office sent you.',
     }
   }
   return {
@@ -31,6 +31,6 @@ export function selfServePortal(): SelfServePortal {
     audience: 'For students',
     home: '/portal',
     signInSubtitle: 'Sign in to your student account',
-    elsewhere: 'Studying at a college that uses MyPlacement.AI? Sign in on your college’s own portal with your roll number instead.',
+    elsewhere: 'Studying at a college that uses MyJobCoach? Sign in on your college’s own portal with your roll number instead.',
   }
 }

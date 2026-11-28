@@ -1,4 +1,4 @@
-# MyPlacement.AI — Roadmap & To-Dos
+# MyJobCoach — Roadmap & To-Dos
 
 Tracks remaining work against the product spec (`MyPlacement.docx`).
 Status as of **2026-09-13**.
@@ -22,8 +22,8 @@ Legend: `[ ]` pending · `[~]` partial / backend-only · `[x]` done
 - [x] **Auth & roles**: login, password reset, user management (7 roles)
 - [x] **AI — Company Profile generation** (backend + UI)
 - [x] **AI — Skill-Gap Report** (backend + UI, with optional target company)
-- [x] **Subdomain multi-tenancy** (2026-06-12): each college = `<code>.myplacements.in`;
-  `super_admin` console at `admin.myplacements.in` (Colleges + People + Platform tabs) with
+- [x] **Subdomain multi-tenancy** (2026-06-12): each college = `<code>.myjobcoach.in`;
+  `super_admin` console at `admin.myjobcoach.in` (Colleges + People + Platform tabs) with
   one-call college + first-admin provisioning; tenant resolved via Host/`X-Tenant`; login
   boundary + JWT `college_id`; per-college roll-number uniqueness. See memory
   `multitenancy_subdomains`.
@@ -121,10 +121,10 @@ Legend: `[ ]` pending · `[~]` partial / backend-only · `[x]` done
 
 ## 🌐 Multi-tenancy follow-ups
 
-- [x] **Apex marketing site** (2026-07-25) — `myplacements.in` and `www` serve a public
+- [x] **Apex marketing site** (2026-07-25) — `myjobcoach.in` and `www` serve a public
   landing page (`pages/marketing/Landing.tsx`); the staff app lives on tenant subdomains.
 - [x] **Production infra** (2026-07-25) — live on Railway (one full-stack service serving the
-  SPA from FastAPI) + Neon Postgres + GoDaddy DNS, with wildcard `*.myplacements.in` and its
+  SPA from FastAPI) + Neon Postgres + GoDaddy DNS, with wildcard `*.myjobcoach.in` and its
   TLS cert. See memory `deployment_hosting`.
 - [ ] **Per-college `users.email`** — still globally unique; switch to composite unique
   `(college_id, email)` so the same staff email can exist at two colleges (needs migration).

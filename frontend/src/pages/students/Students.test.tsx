@@ -59,7 +59,7 @@ function listReturns(rows: unknown[], { total = rows.length } = {}) {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'pro_chancellor' }))
   server.use(
     http.get('/api/students/filter-options', () =>

@@ -4,7 +4,7 @@ Each problem asks for one function. Its tests are argument lists and the
 expected return value, compared as JSON, so the same tests judge Python and
 JavaScript. The tests are sent to the browser with the problem: this is
 practice, not an exam, and nothing here is evidence. The problems are written
-for MyPlacements, in the style of campus coding rounds.
+for MyJobCoach, in the style of campus coding rounds.
 """
 
 from datetime import datetime

@@ -36,7 +36,7 @@ const PAGE_TITLES: Record<string, string> = {
 export default function Header() {
   const location = useLocation()
   const user = useAuthStore((s) => s.user)
-  let title = PAGE_TITLES[location.pathname] ?? 'MyPlacement.AI'
+  let title = PAGE_TITLES[location.pathname] ?? 'MyJobCoach'
   // Officers see their own allocation, not the team-management view.
   if (location.pathname === '/officers' && user?.role === 'placement_officer') {
     title = 'My Allocation'

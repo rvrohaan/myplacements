@@ -22,7 +22,7 @@ export default defineConfig({
     // Default host for every test: a tenant subdomain, which is where the staff
     // app actually runs. Tests that care use setHost() from src/test/utils.
     environmentOptions: {
-      jsdom: { url: 'http://rit.myplacements.in/' },
+      jsdom: { url: 'http://rit.myjobcoach.in/' },
     },
     setupFiles: ['./src/test/setup.ts'],
     // Playwright owns ./e2e. Its specs match vitest's default `*.spec.ts`

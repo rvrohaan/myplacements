@@ -12,17 +12,17 @@ class Settings(BaseSettings):
     # re-prices history consistently instead of mixing rates.
     AI_USD_INR: float = 88.0
     ENVIRONMENT: str = "development"
-    # Apex domain that colleges live under as subdomains, e.g. rit.myplacements.in.
+    # Apex domain that colleges live under as subdomains, e.g. rit.myjobcoach.in.
     # The leftmost label of the Host header is matched against College.code.
-    BASE_DOMAIN: str = "myplacements.in"
+    BASE_DOMAIN: str = "myjobcoach.in"
     # Reserved subdomain for the platform console where super_admins sign in
-    # (admin.myplacements.in). The apex itself is a public marketing site.
+    # (admin.myjobcoach.in). The apex itself is a public marketing site.
     ADMIN_SUBDOMAIN: str = "admin"
     # Where students with no college sign up and use the portal
-    # (students.myplacements.in). Reserved: no college may take it as its code.
+    # (students.myjobcoach.in). Reserved: no college may take it as its code.
     STUDENT_SUBDOMAIN: str = "students"
     # Where employers' HR sign up and search students who chose to be found
-    # (recruiters.myplacements.in). Reserved like the student host.
+    # (recruiters.myjobcoach.in). Reserved like the student host.
     RECRUITER_SUBDOMAIN: str = "recruiters"
     # Where uploaded files (e.g. student resumes) are stored, relative to the
     # backend working dir. Served read-only at /api/uploads.
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     # so no SMTP connection is held open from a request handler. With no key
     # set, invites still work - the UI falls back to sharing the link by hand.
     RESEND_API_KEY: str = ""
-    MAIL_FROM: str = "MyPlacement.AI <noreply@myplacements.in>"
+    MAIL_FROM: str = "MyJobCoach <noreply@myjobcoach.in>"
     # Where replies land. The From address is a no-reply, but people do reply
     # to invites, so point them at a mailbox somebody actually reads.
     MAIL_REPLY_TO: str = ""

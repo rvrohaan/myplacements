@@ -449,7 +449,7 @@ function AnswerBox({ question, jobRole, companyId }: { question: string; jobRole
               )}
               <p className="text-[11px] text-gray-400">
                 Speak as you would in the room. Your browser transcribes it (Chrome and Edge use their own speech service).
-                MyPlacements never receives your audio, only the text.
+                MyJobCoach never receives your audio, only the text.
               </p>
             </>
           )}

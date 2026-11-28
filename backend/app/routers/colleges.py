@@ -18,7 +18,7 @@ from app.services.invites import issue_and_deliver
 
 router = APIRouter(prefix="/colleges", tags=["colleges"])
 
-# Only the platform owner manages colleges (from admin.myplacements.in).
+# Only the platform owner manages colleges (from admin.myjobcoach.in).
 SUPER_ADMIN_ONLY = require_roles(UserRole.SUPER_ADMIN)
 
 # A college code doubles as its subdomain label, so it must be a valid DNS label:

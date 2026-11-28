@@ -46,7 +46,7 @@ export default function Platform() {
       const ok = await confirm({
         title: 'Start the daily scan?',
         message:
-          'From tomorrow morning a web search runs once a day and is billed whether or not anyone reads the results. Every college on MyPlacement.AI sees the same openings.',
+          'From tomorrow morning a web search runs once a day and is billed whether or not anyone reads the results. Every college on MyJobCoach sees the same openings.',
         confirmLabel: 'Start it',
         tone: 'primary',
       })
@@ -89,7 +89,7 @@ export default function Platform() {
       <div>
         <h2 className="text-lg font-semibold text-gray-900">Platform settings</h2>
         <p className="text-sm text-gray-500">
-          Switches that apply to every college on MyPlacement.AI.
+          Switches that apply to every college on MyJobCoach.
         </p>
       </div>
 

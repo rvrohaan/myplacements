@@ -80,7 +80,7 @@ anything else rather than trusting the URL.
 
 ## How the frontend harness works
 
-`vitest.config.ts` runs jsdom at `http://rit.myplacements.in/`, so tests start
+`vitest.config.ts` runs jsdom at `http://rit.myjobcoach.in/`, so tests start
 on a tenant subdomain, which is where the staff app actually runs.
 
 `src/test/setup.ts` resets everything between tests: the DOM, the mock API's

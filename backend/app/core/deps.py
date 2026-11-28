@@ -39,7 +39,7 @@ def get_current_user(
     # subdomain. SUPER_ADMIN is the platform owner and crosses tenants freely.
     if user.role != UserRole.SUPER_ADMIN and college is not None and user.college_id != college.id:
         raise credentials_exception
-    # The student portal (students.myplacements.in) is for students who belong to
+    # The student portal (students.myjobcoach.in) is for students who belong to
     # no college - and only for them, so a college account's token is no good
     # there, just as it is no good on another college's host.
     from app.core.tenant import is_recruiter_host, is_student_host
@@ -107,7 +107,7 @@ def get_current_student(
 def get_college_student(student=Depends(get_current_student)):
     """A student who belongs to a college. For the parts of the portal that
     only make sense with one - its drives, its mentors, its staff verifying
-    your work. Independent students (students.myplacements.in) get a clear 403
+    your work. Independent students (students.myjobcoach.in) get a clear 403
     rather than a page that quietly shows nothing."""
     if student.college_id is None:
         raise HTTPException(

@@ -242,7 +242,7 @@ export default function CompanyProfile() {
       <AllowanceNote access={p.access} />
 
       <p className="text-xs text-gray-400">
-        Compiled from the company’s official pages and kept up to date by MyPlacements. Apply only through the company’s own careers page.
+        Compiled from the company’s official pages and kept up to date by MyJobCoach. Apply only through the company’s own careers page.
       </p>
     </div>
   )

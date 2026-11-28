@@ -101,13 +101,13 @@ export default function Login() {
           )}
           <div>
             <h1 className="text-xl font-bold text-gray-900">
-              {adminHost ? 'MyPlacement.AI' : college?.name ?? 'MyPlacement.AI'}
+              {adminHost ? 'MyJobCoach' : college?.name ?? 'MyJobCoach'}
             </h1>
             <p className="text-xs text-gray-500">
               {adminHost
                 ? 'Platform Console'
                 : college
-                ? 'Powered by MyPlacement.AI'
+                ? 'Powered by MyJobCoach'
                 : 'Placement Intelligence System'}
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function Login() {
         {tenantError && !adminHost && (
           <div className="mb-4 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
             This college portal could not be found. Check the address — it should look like{' '}
-            <span className="font-medium">yourcollege.myplacements.in</span>.
+            <span className="font-medium">yourcollege.myjobcoach.in</span>.
           </div>
         )}
 

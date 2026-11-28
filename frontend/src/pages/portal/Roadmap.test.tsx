@@ -36,7 +36,7 @@ const DATA = {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student' }))
   server.use(http.get('*/api/portal/me/roadmap', () => HttpResponse.json(DATA)))
 })

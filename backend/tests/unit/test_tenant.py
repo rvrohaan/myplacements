@@ -25,30 +25,30 @@ def make_request(**headers: str) -> Request:
     ("host", "expected"),
     [
         # The real shapes, production and dev.
-        ("rit.myplacements.in", "rit"),
-        ("admin.myplacements.in", "admin"),
+        ("rit.myjobcoach.in", "rit"),
+        ("admin.myjobcoach.in", "admin"),
         ("rit.localhost:5173", "rit"),
         ("admin.localhost:5173", "admin"),
         # No tenant: the apex is the marketing site, bare hosts are dev.
-        ("myplacements.in", None),
+        ("myjobcoach.in", None),
         ("localhost", None),
         ("localhost:8000", None),
         ("127.0.0.1:8000", None),
         ("0.0.0.0", None),
         # Only the leftmost label counts.
-        ("rit.staging.myplacements.in", "rit"),
-        ("a.b.c.myplacements.in", "a"),
+        ("rit.staging.myjobcoach.in", "rit"),
+        ("a.b.c.myjobcoach.in", "a"),
         # Case and whitespace are not significant in a Host header.
-        ("RIT.MyPlacements.IN", "rit"),
-        ("  rit.myplacements.in  ", "rit"),
-        ("rit.myplacements.in:443", "rit"),
+        ("RIT.MyJobCoach.IN", "rit"),
+        ("  rit.myjobcoach.in  ", "rit"),
+        ("rit.myjobcoach.in:443", "rit"),
         # Nothing to read.
         (None, None),
         ("", None),
         (":8000", None),
         # A domain that merely ends in similar text is not ours. Matching on a
-        # bare suffix would hand evilmyplacements.in a tenant.
-        ("evilmyplacements.in", None),
+        # bare suffix would hand evilmyjobcoach.in a tenant.
+        ("evilmyjobcoach.in", None),
         ("rit.evil.com", None),
     ],
 )
@@ -58,14 +58,14 @@ def test_extract_subdomain(host, expected):
 
 def test_a_hyphenated_college_code_survives():
     """College.code is a DNS label, so hyphens are legal and common."""
-    assert tenant.extract_subdomain("st-josephs.myplacements.in") == "st-josephs"
+    assert tenant.extract_subdomain("st-josephs.myjobcoach.in") == "st-josephs"
 
 
 # --- resolve_subdomain ------------------------------------------------------
 
 
 def test_the_host_header_identifies_the_tenant():
-    assert tenant.resolve_subdomain(make_request(host="rit.myplacements.in")) == "rit"
+    assert tenant.resolve_subdomain(make_request(host="rit.myjobcoach.in")) == "rit"
 
 
 def test_the_x_tenant_header_wins_over_the_host():
@@ -76,7 +76,7 @@ def test_the_x_tenant_header_wins_over_the_host():
 
 
 def test_x_tenant_overrides_even_a_real_host():
-    request = make_request(host="bmsce.myplacements.in", x_tenant="rit")
+    request = make_request(host="bmsce.myjobcoach.in", x_tenant="rit")
     assert tenant.resolve_subdomain(request) == "rit"
 
 
@@ -86,7 +86,7 @@ def test_x_tenant_is_normalised():
 
 
 def test_an_empty_x_tenant_falls_back_to_the_host():
-    request = make_request(host="rit.myplacements.in", x_tenant="")
+    request = make_request(host="rit.myjobcoach.in", x_tenant="")
     assert tenant.resolve_subdomain(request) == "rit"
 
 
@@ -96,10 +96,10 @@ def test_no_headers_at_all_resolves_to_no_tenant():
 
 @pytest.mark.parametrize("source", ["host", "x_tenant"])
 def test_www_is_the_marketing_site_not_a_college(source):
-    """The apex alias. Treating it as a tenant would send www.myplacements.in
+    """The apex alias. Treating it as a tenant would send www.myjobcoach.in
     looking for a college whose code is www."""
     if source == "host":
-        headers = {"host": "www.myplacements.in"}
+        headers = {"host": "www.myjobcoach.in"}
     else:
         headers = {"host": "localhost", "x_tenant": "www"}
     assert tenant.resolve_subdomain(make_request(**headers)) is None
@@ -109,7 +109,7 @@ def test_www_is_the_marketing_site_not_a_college(source):
 
 
 def test_the_console_host_is_recognised():
-    assert tenant.is_admin_host(make_request(host="admin.myplacements.in")) is True
+    assert tenant.is_admin_host(make_request(host="admin.myjobcoach.in")) is True
 
 
 def test_the_console_is_recognised_in_dev_too():
@@ -118,7 +118,7 @@ def test_the_console_is_recognised_in_dev_too():
 
 @pytest.mark.parametrize(
     "host",
-    ["rit.myplacements.in", "myplacements.in", "www.myplacements.in", "localhost"],
+    ["rit.myjobcoach.in", "myjobcoach.in", "www.myjobcoach.in", "localhost"],
 )
 def test_everything_else_is_not_the_console(host):
     """Only super_admins sign in on the console, so a false positive here would
@@ -129,4 +129,4 @@ def test_everything_else_is_not_the_console(host):
 def test_admin_resolves_as_a_slug():
     """Unlike www, admin is not filtered out - is_admin_host depends on it, and
     get_optional_college then simply finds no college with that code."""
-    assert tenant.resolve_subdomain(make_request(host="admin.myplacements.in")) == "admin"
+    assert tenant.resolve_subdomain(make_request(host="admin.myjobcoach.in")) == "admin"

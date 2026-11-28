@@ -37,7 +37,7 @@ const secondsById = Object.fromEntries(narration.map((n) => [n.id, n.seconds]));
 const totalSeconds = narration.reduce((sum, n) => sum + n.seconds, 0);
 
 const lines = [
-  "# MyPlacement.AI — walkthrough script",
+  "# MyJobCoach — walkthrough script",
   "",
   timeline
     ? `Recorded runtime ${clock(timeline.totalMs)} · ${timeline.width}×${timeline.height} · ${scenes.length} scenes.`

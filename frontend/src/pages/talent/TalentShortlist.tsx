@@ -32,7 +32,7 @@ export default function TalentShortlist() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Shortlist</h1>
-        <p className="text-sm text-gray-500 mt-1">Shared with everyone at your company on MyPlacement.AI.</p>
+        <p className="text-sm text-gray-500 mt-1">Shared with everyone at your company on MyJobCoach.</p>
       </div>
       {error && <ErrorNote text={error} />}
       {rows && rows.length === 0 && (

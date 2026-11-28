@@ -15,7 +15,11 @@ import {
   inviteMessage,
 } from '@/components/ui/share-link'
 
-const BASE_DOMAIN = 'myplacements.in'
+// The domain colleges live under, read from the console's own address
+// (admin.myjobcoach.in -> myjobcoach.in, admin.localhost:5173 in dev), so a
+// domain move needs no code change here.
+const BASE_DOMAIN = window.location.host.replace(/^(admin|www)\./, '')
+const PORTAL_SCHEME = window.location.protocol
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -91,7 +95,7 @@ export default function Colleges() {
                 </div>
               </div>
               <a
-                href={`https://${c.code}.${BASE_DOMAIN}`}
+                href={`${PORTAL_SCHEME}//${c.code}.${BASE_DOMAIN}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 font-medium"

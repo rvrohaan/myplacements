@@ -198,7 +198,7 @@ describe('the request interceptor', () => {
         return HttpResponse.json({})
       }),
     )
-    setHost('bmsce.myplacements.in')
+    setHost('bmsce.myjobcoach.in')
     await api.get('/health')
     expect(tenant).toBe('bmsce')
   })
@@ -211,7 +211,7 @@ describe('the request interceptor', () => {
         return HttpResponse.json({})
       }),
     )
-    setHost('myplacements.in')
+    setHost('myjobcoach.in')
     await api.get('/health')
     expect(tenant).toBeNull()
   })
@@ -221,7 +221,7 @@ describe('the response interceptor', () => {
   it('clears a stale session and redirects on a 401', async () => {
     // An expired token must not leave the app rendering a signed-in shell over
     // an API that refuses everything.
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     localStorage.setItem('token', 'an-expired-token')
     server.use(
       http.get('/api/companies', () => HttpResponse.json({ detail: 'nope' }, { status: 401 })),
@@ -236,7 +236,7 @@ describe('the response interceptor', () => {
   it('leaves the login page alone on its own 401', async () => {
     // The 401 from login itself carries no token. Redirecting would hard-reload
     // the page and reset the staff/student tab the user had chosen.
-    setHost('rit.myplacements.in')
+    setHost('rit.myjobcoach.in')
     const before = window.location.href
     server.use(
       http.post('/api/auth/login', () =>

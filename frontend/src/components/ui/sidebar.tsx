@@ -227,7 +227,7 @@ export function SideNav({
                 >
                   {!isCollapsed && (
                     <p className="text-sm font-semibold text-white">
-                      MyPlacement.AI
+                      MyJobCoach
                     </p>
                   )}
                 </motion.li>

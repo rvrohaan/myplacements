@@ -190,7 +190,7 @@ def _next_steps(company, title, gaps, eligibility, papers, retakes, drives, have
                       "detail": f"Due {retakes[0]['due_on']}."})
     elif papers["role"] is None and papers["general"] is None:
         steps.append({"kind": "paper", "title": f"Sit the {company.name} mock screening paper",
-                      "detail": "It is marked by MyPlacements and sets your baseline for this employer."})
+                      "detail": "It is marked by MyJobCoach and sets your baseline for this employer."})
     if drives:
         steps.append({"kind": "drive", "title": f"Prepare for the {company.name} drive",
                       "detail": "Open its prep kit from Jobs & Drives.", "drive_id": drives[0]["id"]})

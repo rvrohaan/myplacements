@@ -477,7 +477,7 @@ def seed_students(db, college: College) -> list[Student]:
             chosen = rng.sample(pool, rng.randint(3, min(6, len(pool))))
             user = make_user(
                 db,
-                f"{roll.lower()}@{CODE}.student.myplacements.in",
+                f"{roll.lower()}@{CODE}.student.myjobcoach.in",
                 name,
                 UserRole.STUDENT,
                 college.id,

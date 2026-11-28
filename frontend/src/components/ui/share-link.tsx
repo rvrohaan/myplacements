@@ -14,7 +14,7 @@ import type { EmailStatus } from '@/types'
 
 /** The message that goes out with the link, on whichever channel. */
 export function inviteMessage(name: string | undefined, url: string, collegeName?: string) {
-  const who = collegeName ? `${collegeName} on MyPlacement.AI` : 'MyPlacement.AI'
+  const who = collegeName ? `${collegeName} on MyJobCoach` : 'MyJobCoach'
   return (
     `${name ? `Hi ${name}, ` : ''}your account on ${who} is ready.\n\n` +
     `Set your password here:\n${url}\n\n` +

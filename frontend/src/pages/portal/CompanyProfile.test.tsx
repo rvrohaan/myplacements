@@ -36,7 +36,7 @@ function renderAt(id: number) {
 }
 
 beforeEach(() => {
-  setHost('students.myplacements.in')
+  setHost('students.myjobcoach.in')
   signIn(fakeUser({ role: 'student', college_id: null }))
 })
 

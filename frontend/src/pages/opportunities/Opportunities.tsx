@@ -284,7 +284,7 @@ function ScanSettingsModal({
               <span>
                 <span className="font-medium">Run the daily scan automatically</span>
                 <span className="block text-xs text-gray-500">
-                  One search each morning, shared by every college on MyPlacement.AI, billed
+                  One search each morning, shared by every college on MyJobCoach, billed
                   whether or not anyone reads it. Leave it off while nobody is watching —
                   &ldquo;Scan now&rdquo; keeps working either way.
                 </span>

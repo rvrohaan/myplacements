@@ -21,9 +21,9 @@ export const scenes = [
   // ---------------------------------------------------------------- opening
   {
     id: "01-intro",
-    chapter: "MyPlacement.AI",
+    chapter: "MyJobCoach",
     card: {
-      title: "MyPlacement.AI",
+      title: "MyJobCoach",
       subtitle: "A guided tour of the placement management system",
     },
     narration:
@@ -591,7 +591,7 @@ export const scenes = [
     id: "33-close",
     chapter: "That's the tour",
     card: {
-      title: "MyPlacement.AI",
+      title: "MyJobCoach",
       subtitle: "Companies · Students · Drives · Offers · Officers · Reports",
     },
     narration:

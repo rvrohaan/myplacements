@@ -26,13 +26,13 @@ describe('host control', () => {
   })
 
   it('setHost switches tenant', () => {
-    setHost('bmsce.myplacements.in')
+    setHost('bmsce.myjobcoach.in')
     expect(getSubdomain()).toBe('bmsce')
     expect(isAdminHost()).toBe(false)
   })
 
   it('setHost reaches the admin console', () => {
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     expect(isAdminHost()).toBe(true)
   })
 

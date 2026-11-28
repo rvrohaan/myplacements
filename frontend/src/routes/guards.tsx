@@ -28,7 +28,7 @@ export function home(): string {
   return isAdminHost() ? '/colleges' : '/dashboard'
 }
 
-// The apex domain (myplacements.in, no subdomain) carries no tenant, so it
+// The apex domain (myjobcoach.in, no subdomain) carries no tenant, so it
 // serves the public marketing site instead of the staff app.
 export function isApex(): boolean {
   return getSubdomain() === null

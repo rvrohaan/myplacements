@@ -14,7 +14,7 @@ export default function AuthCard({ title, subtitle, children }: { title: string;
             <Icon className="w-6 h-6 text-white" />
           </div>
           <div>
-            <p className="text-xl font-bold text-gray-900">MyPlacement.AI</p>
+            <p className="text-xl font-bold text-gray-900">MyJobCoach</p>
             <p className="text-xs text-gray-500">{portal.audience}</p>
           </div>
         </div>

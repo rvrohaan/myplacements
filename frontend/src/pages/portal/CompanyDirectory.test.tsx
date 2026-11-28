@@ -19,7 +19,7 @@ const ZOHO = {
 const ACCESS = { plan: 'free', used: 0, limit: 5, resets_on: '2026-12-01' }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student' }))
 })
 

@@ -301,7 +301,7 @@ _MIGRATIONS = [
     # Multidisciplinary colleges: the degree a student is on, and their semester.
     "ALTER TABLE students ADD COLUMN IF NOT EXISTS programme VARCHAR(80)",
     "ALTER TABLE students ADD COLUMN IF NOT EXISTS semester INTEGER",
-    # Independent students (students.myplacements.in): no roll number, and an
+    # Independent students (students.myjobcoach.in): no roll number, and an
     # email they confirm themselves.
     "ALTER TABLE students ALTER COLUMN roll_number DROP NOT NULL",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP",

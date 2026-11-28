@@ -42,7 +42,7 @@ export default function MentorWorkspace() {
             </div>
             <div className="leading-tight">
               <p className="text-sm font-semibold text-gray-900">Mentor Workspace</p>
-              <p className="text-[11px] text-gray-500">MyPlacement.AI</p>
+              <p className="text-[11px] text-gray-500">MyJobCoach</p>
             </div>
           </div>
           <div className="flex items-center gap-3">

@@ -1,6 +1,6 @@
 """Subdomain-based tenant (college) resolution.
 
-Each college is reached at ``<code>.myplacements.in`` (e.g. ``rit.myplacements.in``).
+Each college is reached at ``<code>.myjobcoach.in`` (e.g. ``rit.myjobcoach.in``).
 The tenant is derived from the request's ``Host`` header, falling back to an
 explicit ``X-Tenant`` header. The header fallback exists because the Vite dev
 proxy rewrites ``Host`` to ``localhost`` (``changeOrigin: true``), so in
@@ -26,9 +26,9 @@ _NON_TENANT_SUBDOMAINS = {"www"}
 def extract_subdomain(host: str | None) -> str | None:
     """Return the tenant slug from a Host value, or None if there isn't one.
 
-    Examples (BASE_DOMAIN=myplacements.in):
-        rit.myplacements.in   -> "rit"
-        myplacements.in       -> None        (apex)
+    Examples (BASE_DOMAIN=myjobcoach.in):
+        rit.myjobcoach.in   -> "rit"
+        myjobcoach.in       -> None        (apex)
         rit.localhost:5173    -> "rit"       (dev)
         localhost:8000        -> None
     """
@@ -68,18 +68,18 @@ def resolve_subdomain(request: Request) -> str | None:
 
 
 def is_student_host(request: Request) -> bool:
-    """True on the independent-student portal (students.myplacements.in), where
+    """True on the independent-student portal (students.myjobcoach.in), where
     students who belong to no college sign up and sign in."""
     return resolve_subdomain(request) == settings.STUDENT_SUBDOMAIN
 
 
 def is_recruiter_host(request: Request) -> bool:
-    """The open recruiter portal (recruiters.myplacements.in)."""
+    """The open recruiter portal (recruiters.myjobcoach.in)."""
     return resolve_subdomain(request) == settings.RECRUITER_SUBDOMAIN
 
 
 def is_admin_host(request: Request) -> bool:
-    """True when the request targets the platform console (admin.myplacements.in)."""
+    """True when the request targets the platform console (admin.myjobcoach.in)."""
     return resolve_subdomain(request) == settings.ADMIN_SUBDOMAIN
 
 

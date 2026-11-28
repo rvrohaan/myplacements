@@ -9,7 +9,7 @@ import { HttpResponse, http, server } from '../../test/server'
 import { fakeUser, renderWithProviders, screen, setHost, signIn } from '../../test/utils'
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student' }))
 })
 

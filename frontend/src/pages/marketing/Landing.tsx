@@ -24,7 +24,7 @@ import FindPortalModal from '@/pages/marketing/FindPortalModal'
 import { PortalSpotlight, RecruiterPreview, StudentPreview, UniversityPreview } from '@/pages/marketing/PortalSpotlight'
 import { recruiterPortalUrl, studentPortalUrl } from '@/lib/tenant'
 
-// Public marketing home page, served on the apex domain (myplacements.in).
+// Public marketing home page, served on the apex domain (myjobcoach.in).
 // Colleges live on their own subdomains; this page just sells the product.
 
 // Bento rhythm: wide, square / square, wide.
@@ -59,7 +59,7 @@ const STEPS: HowItWorksStep[] = [
     title: 'Onboard your college',
     description: 'Get your own portal on a dedicated subdomain and bring your data over in minutes.',
     benefits: [
-      'yourcollege.myplacements.in from day one',
+      'yourcollege.myjobcoach.in from day one',
       'Excel import for students and companies',
       'Role-based access for the whole placement team',
     ],
@@ -104,7 +104,7 @@ const COLLEGE_PLANS: Plan[] = [
       'Email support',
     ],
     ctaText: 'Book a Demo',
-    ctaHref: 'mailto:hello@myplacements.in?subject=MyPlacements%20Demo%20-%20Starter',
+    ctaHref: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Starter',
   },
   {
     title: 'Professional',
@@ -120,7 +120,7 @@ const COLLEGE_PLANS: Plan[] = [
       'Priority support',
     ],
     ctaText: 'Book a Demo',
-    ctaHref: 'mailto:hello@myplacements.in?subject=MyPlacements%20Demo%20-%20Professional',
+    ctaHref: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Professional',
     isFeatured: true,
   },
   {
@@ -135,7 +135,7 @@ const COLLEGE_PLANS: Plan[] = [
       'Dedicated success manager',
     ],
     ctaText: 'Contact Sales',
-    ctaHref: 'mailto:hello@myplacements.in?subject=MyPlacements%20Enterprise',
+    ctaHref: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Enterprise',
   },
 ]
 
@@ -387,7 +387,7 @@ export default function Landing() {
         className="fixed top-6 left-6 z-50 hidden sm:flex items-center gap-2 text-white font-semibold tracking-tight"
       >
         <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400" />
-        MyPlacements
+        MyJobCoach
       </a>
 
       <GlassmorphismNavBar
@@ -438,11 +438,11 @@ export default function Landing() {
         badge="For Universities"
         icon={Building2}
         heading="Run your whole placement season from one place"
-        subheading="For placement cells, deans and leadership. Each university gets its own secure portal on a MyPlacements subdomain, with its staff, students and data kept apart from every other college."
+        subheading="For placement cells, deans and leadership. Each university gets its own secure portal on a MyJobCoach subdomain, with its staff, students and data kept apart from every other college."
         points={UNIVERSITY_POINTS}
-        primary={{ text: 'Book a demo', href: 'mailto:hello@myplacements.in?subject=MyPlacements%20Demo%20-%20University' }}
+        primary={{ text: 'Book a demo', href: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20University' }}
         secondary={SHOW_PRICING ? { text: 'See plans for colleges', href: '#pricing' } : undefined}
-        note="Already on MyPlacements? Use Find Portal to reach your university’s site."
+        note="Already on MyJobCoach? Use Find Portal to reach your university’s site."
         preview={<UniversityPreview />}
         reverse
         className="bg-gray-950"
@@ -453,7 +453,7 @@ export default function Landing() {
         badge="Student Portal"
         icon={GraduationCap}
         heading="Your personal placement coach"
-        subheading="Learn, prepare and get placed. Use it through your college's MyPlacements portal — or, if your college isn't on MyPlacements yet, sign up on your own for free."
+        subheading="Learn, prepare and get placed. Use it through your college's MyJobCoach portal — or, if your college isn't on MyJobCoach yet, sign up on your own for free."
         points={STUDENT_POINTS}
         primary={{ text: 'Sign up free', href: studentPortalUrl('/signup') }}
         secondary={{ text: 'Student sign in', href: studentPortalUrl('/login') }}
@@ -496,7 +496,7 @@ export default function Landing() {
 
       <footer className="border-t border-white/10 bg-gray-950 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-          <span>© {new Date().getFullYear()} MyPlacements. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} MyJobCoach. All rights reserved.</span>
           <div className="flex items-center gap-5">
             <a href={studentPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
               Students: sign up free →

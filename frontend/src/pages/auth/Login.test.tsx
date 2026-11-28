@@ -53,7 +53,7 @@ function loginReturns(user = fakeUser(), status = 200) {
 beforeEach(() => {
   navigate.mockClear()
   signOut()
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   brandingReturns({ name: 'RIT', code: 'rit', logo_url: null })
 })
 
@@ -75,7 +75,7 @@ describe('branding', () => {
 
   it('does not look up a college on the platform console', async () => {
     // admin.* is not a tenant; asking would 404 and show a false warning.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     server.use(
       http.get('/api/colleges/current', () => {
         throw new Error('the console must not ask for college branding')
@@ -86,14 +86,14 @@ describe('branding', () => {
   })
 
   it('does not look up a college on the apex', async () => {
-    setHost('myplacements.in')
+    setHost('myjobcoach.in')
     server.use(
       http.get('/api/colleges/current', () => {
         throw new Error('the apex carries no tenant')
       }),
     )
     renderWithProviders(<Login />)
-    expect(await screen.findByRole('heading', { name: 'MyPlacement.AI' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'MyJobCoach' })).toBeInTheDocument()
   })
 })
 
@@ -107,16 +107,16 @@ describe('the staff / student toggle', () => {
 
   it('is not offered on the console', async () => {
     // Students have no business on the platform console.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     renderWithProviders(<Login />)
     await screen.findByText('Platform Console')
     expect(screen.queryByRole('button', { name: 'student' })).not.toBeInTheDocument()
   })
 
   it('is not offered on the apex', async () => {
-    setHost('myplacements.in')
+    setHost('myjobcoach.in')
     renderWithProviders(<Login />)
-    await screen.findByRole('heading', { name: 'MyPlacement.AI' })
+    await screen.findByRole('heading', { name: 'MyJobCoach' })
     expect(screen.queryByRole('button', { name: 'student' })).not.toBeInTheDocument()
   })
 
@@ -185,7 +185,7 @@ describe('signing in', () => {
 
   it('sends a console sign-in to the college list', async () => {
     // The console manages colleges; it has no dashboard of its own.
-    setHost('admin.myplacements.in')
+    setHost('admin.myjobcoach.in')
     loginReturns(fakeUser({ role: 'super_admin' }))
     renderWithProviders(<Login />)
     await screen.findByText('Platform Console')

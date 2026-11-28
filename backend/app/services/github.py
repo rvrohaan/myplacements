@@ -54,7 +54,7 @@ def parse_username(text: str) -> str:
 
 def _get(path: str, params: Optional[dict] = None):
     """One call to GitHub's API. Tests replace this."""
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "MyPlacements",
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "MyJobCoach",
                "X-GitHub-Api-Version": "2022-11-28"}
     if settings.GITHUB_TOKEN.strip():
         headers["Authorization"] = f"Bearer {settings.GITHUB_TOKEN.strip()}"

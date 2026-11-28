@@ -1,5 +1,5 @@
 """Provision (or reset) a platform super_admin — the account that signs in at
-admin.myplacements.in.
+admin.myjobcoach.in.
 
 A super_admin has no college (``college_id`` is NULL) and can sign in only on
 the admin host. This script is idempotent: run it again to reset the password or
@@ -8,7 +8,7 @@ re-activate the account.
 Credentials come from environment variables so no plaintext password is stored
 in the file or your shell history:
 
-    SUPERADMIN_EMAIL     (required)  e.g. owner@myplacements.in
+    SUPERADMIN_EMAIL     (required)  e.g. owner@myjobcoach.in
     SUPERADMIN_PASSWORD  (required)  the login password
     SUPERADMIN_NAME      (optional)  display name, defaults to "Platform Owner"
 

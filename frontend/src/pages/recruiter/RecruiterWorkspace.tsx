@@ -50,7 +50,7 @@ export default function RecruiterWorkspace() {
             </div>
             <div className="leading-tight min-w-0">
               <p className="text-sm font-semibold text-gray-900 truncate">{me?.company.name ?? 'Recruiter access'}</p>
-              <p className="text-[11px] text-gray-500 truncate">{me?.college ? `Campus hiring at ${me.college}` : 'MyPlacement.AI'}</p>
+              <p className="text-[11px] text-gray-500 truncate">{me?.college ? `Campus hiring at ${me.college}` : 'MyJobCoach'}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">

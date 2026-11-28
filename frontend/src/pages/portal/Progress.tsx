@@ -74,7 +74,7 @@ export default function Progress() {
           <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
             {data.sections.map((s) => <SectionRow key={s.topic} topic={s.topic} points={s.points} />)}
           </div>
-          <p className="text-xs text-gray-400">From papers marked by MyPlacements. Older self-marked papers are not included.</p>
+          <p className="text-xs text-gray-400">From papers marked by MyJobCoach. Older self-marked papers are not included.</p>
         </section>
       )}
 

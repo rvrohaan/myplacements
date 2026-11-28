@@ -74,7 +74,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="MyPlacement.AI",
+    title="MyJobCoach",
     version="1.0.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
@@ -177,7 +177,7 @@ app.mount("/api/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uplo
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "MyPlacement.AI"}
+    return {"status": "ok", "service": "MyJobCoach"}
 
 
 # Serve the built React SPA in production. The Docker build compiles the frontend

@@ -7,7 +7,7 @@ import { cn, formatDate } from '@/lib/utils'
 export const LEVELS: Record<PassportLevel, { label: string; className: string; icon: typeof BadgeCheck; hint: string }> = {
   verified: { label: 'Verified', className: 'bg-green-50 text-green-700 border-green-200', icon: BadgeCheck, hint: 'Checked by the college: training it ran, or work its staff verified' },
   college: { label: 'College record', className: 'bg-blue-50 text-blue-700 border-blue-200', icon: Building2, hint: 'On the placement cell’s record' },
-  assessed: { label: 'Assessed', className: 'bg-violet-50 text-violet-700 border-violet-200', icon: Sparkles, hint: 'Scored by MyPlacements' },
+  assessed: { label: 'Assessed', className: 'bg-violet-50 text-violet-700 border-violet-200', icon: Sparkles, hint: 'Scored by MyJobCoach' },
   self: { label: 'Self-declared', className: 'bg-gray-50 text-gray-600 border-gray-200', icon: UserRound, hint: 'The student’s own word' },
 }
 
@@ -59,7 +59,7 @@ export default function PassportView({ data, heading = 'Placement Passport' }: {
           )}
           {data.mock_exams && (
             <Stat label="Mock exam average" value={`${data.mock_exams.average}%`} level="assessed"
-              note={`${data.mock_exams.papers} paper${data.mock_exams.papers === 1 ? '' : 's'} marked by MyPlacements`} />
+              note={`${data.mock_exams.papers} paper${data.mock_exams.papers === 1 ? '' : 's'} marked by MyJobCoach`} />
           )}
           {data.interview_practice && (
             <Stat label="Mock interview average" value={`${data.interview_practice.average}/100`} level="assessed"
@@ -124,7 +124,7 @@ export default function PassportView({ data, heading = 'Placement Passport' }: {
               <span key={l} className="flex items-center gap-1.5 text-[11px] text-gray-500"><Tag level={l} />{LEVELS[l].hint}</span>
             ))}
           </div>
-          {data.updated_at && <p className="text-[11px] text-gray-400">Last updated {formatDate(data.updated_at)} · via MyPlacements</p>}
+          {data.updated_at && <p className="text-[11px] text-gray-400">Last updated {formatDate(data.updated_at)} · via MyJobCoach</p>}
         </footer>
       </div>
     </article>

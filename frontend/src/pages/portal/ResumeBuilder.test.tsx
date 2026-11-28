@@ -27,7 +27,7 @@ const VIEW = {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student', full_name: 'Asha Rao' }))
   server.use(http.get('*/api/portal/me/resume-builder', () => HttpResponse.json(VIEW)))
 })

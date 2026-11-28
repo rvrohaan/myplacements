@@ -1,4 +1,4 @@
-# MyPlacement.AI — walkthrough script
+# MyJobCoach — walkthrough script
 
 Recorded runtime 11:00 · 1600×900 · 33 scenes.
 
@@ -7,7 +7,7 @@ Paste the chapter list into a YouTube description and it becomes clickable chapt
 
 ## Chapters
 
-- 00:01 — MyPlacement.AI
+- 00:01 — MyJobCoach
 - 00:16 — Signing in
 - 00:33 — Finding your way around
 - 00:50 — Dashboard · Team progress
@@ -43,7 +43,7 @@ Paste the chapter list into a YouTube description and it becomes clickable chapt
 
 ## Narration
 
-### 01. MyPlacement.AI
+### 01. MyJobCoach
 
 *00:01 · 12.9s · `01-intro`*
 

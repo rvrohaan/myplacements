@@ -89,7 +89,7 @@ function stub({ driveRow = drive(), participants = [participant()] } = {}) {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'pro_chancellor' }))
   stub()
 })

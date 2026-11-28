@@ -27,7 +27,7 @@ const ITEMS = [
 ]
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'student' }))
   server.use(http.get('*/api/portal/exams', () => HttpResponse.json({ items: ITEMS, disciplines: ['engineering'] })))
 })

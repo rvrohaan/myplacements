@@ -1,4 +1,4 @@
-"""Sign-up for students who belong to no college (students.myplacements.in).
+"""Sign-up for students who belong to no college (students.myjobcoach.in).
 
 A college's students are provisioned by the college; these students arrive on
 their own, so they register themselves and prove their email by a link before

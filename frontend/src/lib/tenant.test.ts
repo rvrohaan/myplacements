@@ -17,22 +17,22 @@ import { ADMIN_SUBDOMAIN, getSubdomain, isAdminHost } from '@/lib/tenant'
 describe('getSubdomain', () => {
   it.each([
     // The real shapes, production and dev.
-    ['rit.myplacements.in', 'rit'],
-    ['admin.myplacements.in', 'admin'],
+    ['rit.myjobcoach.in', 'rit'],
+    ['admin.myjobcoach.in', 'admin'],
     ['rit.localhost', 'rit'],
     ['admin.localhost', 'admin'],
     // No tenant: the apex is the marketing site, bare hosts are dev.
-    ['myplacements.in', null],
+    ['myjobcoach.in', null],
     ['localhost', null],
     ['127.0.0.1', null],
     ['0.0.0.0', null],
     // Only the leftmost label counts.
-    ['rit.staging.myplacements.in', 'rit'],
-    ['a.b.c.myplacements.in', 'a'],
+    ['rit.staging.myjobcoach.in', 'rit'],
+    ['a.b.c.myjobcoach.in', 'a'],
     // Case is not significant in a hostname.
-    ['RIT.MyPlacements.IN', 'rit'],
+    ['RIT.MyJobCoach.IN', 'rit'],
     // www is an alias of the apex, not a college.
-    ['www.myplacements.in', null],
+    ['www.myjobcoach.in', null],
     // Nothing to read.
     ['', null],
   ])('reads %s as %s', (host, expected) => {
@@ -41,25 +41,25 @@ describe('getSubdomain', () => {
 
   it('keeps a hyphenated college code intact', () => {
     // College.code is a DNS label, so hyphens are legal and common.
-    expect(getSubdomain('st-josephs.myplacements.in')).toBe('st-josephs')
+    expect(getSubdomain('st-josephs.myjobcoach.in')).toBe('st-josephs')
   })
 
   it('defaults to the current page host', () => {
-    // vitest.config.ts starts jsdom on rit.myplacements.in.
+    // vitest.config.ts starts jsdom on rit.myjobcoach.in.
     expect(getSubdomain()).toBe('rit')
   })
 })
 
 describe('isAdminHost', () => {
   it('recognises the platform console', () => {
-    expect(isAdminHost('admin.myplacements.in')).toBe(true)
+    expect(isAdminHost('admin.myjobcoach.in')).toBe(true)
   })
 
   it('recognises the console in dev too', () => {
     expect(isAdminHost('admin.localhost')).toBe(true)
   })
 
-  it.each(['rit.myplacements.in', 'myplacements.in', 'www.myplacements.in', 'localhost'])(
+  it.each(['rit.myjobcoach.in', 'myjobcoach.in', 'www.myjobcoach.in', 'localhost'])(
     'does not mistake %s for the console',
     (host) => {
       // App.tsx gates the Colleges and Platform pages on this, so a false
@@ -78,11 +78,11 @@ describe('agreement with the backend', () => {
   // drift. They mirror tests/unit/test_tenant.py exactly; if either side
   // changes, one of the two suites should go red.
   it.each([
-    ['rit.myplacements.in', 'rit'],
-    ['myplacements.in', null],
-    ['www.myplacements.in', null],
-    ['admin.myplacements.in', 'admin'],
-    ['a.b.c.myplacements.in', 'a'],
+    ['rit.myjobcoach.in', 'rit'],
+    ['myjobcoach.in', null],
+    ['www.myjobcoach.in', null],
+    ['admin.myjobcoach.in', 'admin'],
+    ['a.b.c.myjobcoach.in', 'a'],
     ['localhost', null],
   ])('%s resolves the same on both sides', (host, expected) => {
     expect(getSubdomain(host)).toBe(expected)

@@ -84,7 +84,7 @@ function directoryReturns(rows: unknown[], { total = rows.length } = {}) {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'pro_chancellor' }))
   server.use(
     http.get('/api/hr-contacts/summary', () => HttpResponse.json(SUMMARY)),

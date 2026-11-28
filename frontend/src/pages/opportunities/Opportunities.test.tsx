@@ -73,7 +73,7 @@ function stubLeads(rows: unknown[] = [lead()]) {
 }
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'pro_chancellor' }))
   stubLeads()
   stubSummary()

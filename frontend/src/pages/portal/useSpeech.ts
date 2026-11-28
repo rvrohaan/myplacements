@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  *
  * Chrome and Edge support it (they send the audio to their vendor's speech
  * service to transcribe it); Firefox and some others do not, and the UI falls
- * back to typing. MyPlacements never receives or stores audio - only the
+ * back to typing. MyJobCoach never receives or stores audio - only the
  * transcript, and only when the student submits it.
  *
  * Indian English (en-IN) is requested because it recognises Indian accents and

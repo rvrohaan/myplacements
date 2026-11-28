@@ -1,4 +1,4 @@
-"""Students with no college, on student.myplacements.in.
+"""Students with no college, on student.myjobcoach.in.
 
 A new kind of account crossing the oldest boundary in the app - the tenant -
 so most of this file is about the edges: sign-up must not reveal who has an

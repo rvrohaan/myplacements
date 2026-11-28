@@ -20,7 +20,7 @@ class UserRole(str, enum.Enum):
     # An employer's recruiter, tied to one company. Not staff: sees only that
     # company's drives and the students eligible for them.
     RECRUITER = "recruiter"
-    # HR at a company that signed up on recruiters.myplacements.in. Belongs to
+    # HR at a company that signed up on recruiters.myjobcoach.in. Belongs to
     # no college; searches only students who chose to be found.
     EMPLOYER = "employer"
 

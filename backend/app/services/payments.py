@@ -219,7 +219,7 @@ def start_checkout(db: Session, buyer: Buyer, plan: str, period: str) -> dict:
             # one where the payment method needs it.
             "customer_phone": "9999999999",
         },
-        "order_note": f"MyPlacement.AI {what}"[:200],
+        "order_note": f"MyJobCoach {what}"[:200],
         "order_tags": {"buyer": buyer.tag, "plan": plan, "period": period},
         **({"order_meta": meta} if meta else {}),
     }

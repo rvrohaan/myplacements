@@ -67,7 +67,7 @@ const PAGES: Array<[string, () => JSX.Element]> = [
 ]
 
 beforeEach(() => {
-  setHost('rit.myplacements.in')
+  setHost('rit.myjobcoach.in')
   signIn(fakeUser({ role: 'pro_chancellor' }))
   server.use(
     http.get('*/api/*', ({ request }) => {

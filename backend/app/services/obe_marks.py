@@ -1,13 +1,13 @@
 """Marks-based CO attainment (Method-2 Tier-I) - vendored from MyOBE.
 
 VENDORED: copied from MyOBE's co_attainment_marks.py at commit e033862
-(C:/Users/csp/Documents/GitHub/myobe). MyPlacements reads the very workbook
+(C:/Users/csp/Documents/GitHub/myobe). MyJobCoach reads the very workbook
 faculty fill in for MyOBE, so the parsing and the maths must stay identical to
 MyOBE's - otherwise the class attainment shown here would disagree with the one
 in the college's MyOBE report. If MyOBE's module changes, re-copy it and re-apply
-the two local changes, both marked "MyPlacements:":
+the two local changes, both marked "MyJobCoach:":
 
-  * .xls is refused with a clear message (MyPlacements does not ship xlrd);
+  * .xls is refused with a clear message (MyJobCoach does not ship xlrd);
   * student_co_percentages() is added - MyOBE only reports the class, and the
     per-student figures are the whole point of linking the two.
 
@@ -363,7 +363,7 @@ def _read_grid(path, ext):
     """
     ext = (ext or "").lower()
     if ext == ".xls":
-        # MyPlacements: no xlrd here. MyOBE's own template is .xlsx anyway.
+        # MyJobCoach: no xlrd here. MyOBE's own template is .xlsx anyway.
         raise ValueError("This is an old .xls file. Open it in Excel and save it as .xlsx, then upload again.")
     else:
         from openpyxl import load_workbook
@@ -694,7 +694,7 @@ def compute_marks_attainment(parsed):
     }
 
 
-# -- MyPlacements: per-student CO percentages -----------------------------------
+# -- MyJobCoach: per-student CO percentages -----------------------------------
 
 def student_co_percentages(parsed):
     """Each student's CO% (0-100), per CO, combined across CIE and SEE.
