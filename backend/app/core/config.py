@@ -61,6 +61,16 @@ class Settings(BaseSettings):
     # (POST /api/daily-updates/cron/run). Blank disables the endpoint entirely.
     CRON_TOKEN: str = ""
 
+    # --- GitHub (students' public repositories) -----------------------------
+    # Optional. Without it GitHub allows 60 reads an hour from this server, shared
+    # by every student. A fine-grained token with no permissions is enough.
+    GITHUB_TOKEN: str = ""
+
+    # --- Project ideas -------------------------------------------------------
+    # The separate projects website, once it exists. Blank hides the link on
+    # the portal's Project Ideas page.
+    PROJECTS_SITE_URL: str = ""
+
     # --- Payments (Cashfree, the same account MyOBE uses) ---------------------
     # Students buy Premium or Gold here. With no keys set, checkout is off and
     # the portal says so; plans can still be granted from the console.

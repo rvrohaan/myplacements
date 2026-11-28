@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   BarChart3,
+  Building2,
   Bot,
   GraduationCap,
   Briefcase,
@@ -20,7 +21,7 @@ import { BentoFeatures, type BentoFeature } from '@/components/ui/bento-features
 import { HowItWorks, type HowItWorksStep } from '@/components/ui/how-it-works'
 import PricingTable, { type Plan, type PlanGroup } from '@/components/ui/modern-pricing-table'
 import FindPortalModal from '@/pages/marketing/FindPortalModal'
-import { PortalSpotlight, RecruiterPreview, StudentPreview } from '@/pages/marketing/PortalSpotlight'
+import { PortalSpotlight, RecruiterPreview, StudentPreview, UniversityPreview } from '@/pages/marketing/PortalSpotlight'
 import { recruiterPortalUrl, studentPortalUrl } from '@/lib/tenant'
 
 // Public marketing home page, served on the apex domain (myplacements.in).
@@ -153,6 +154,8 @@ const STUDENT_PLANS: Plan[] = [
       'Drive prep kits',
       '1 mock interview set & 8 AI answer reviews a month',
       '1 AI resume review a month',
+      '5 company profiles a month, with careers pages & openings',
+      'Resume builder with PDF download',
     ],
     ctaText: 'Sign up free',
     ctaHref: studentPortalUrl('/signup'),
@@ -167,6 +170,9 @@ const STUDENT_PLANS: Plan[] = [
       '4 evaluated group discussions a month',
       '4 AI study plans a month',
       '5 AI resume reviews & 5 skill-gap reports a month',
+      '50 company profiles a month',
+      '5 AI role-specific resumes a month',
+      '5 AI industry project idea sets & 3 research idea sets a month',
     ],
     ctaText: 'Get Premium',
     ctaHref: studentPortalUrl('/signup'),
@@ -182,6 +188,9 @@ const STUDENT_PLANS: Plan[] = [
       '10 evaluated group discussions a month',
       '10 AI study plans & 10 career recommendations a month',
       '20 AI resume reviews & 20 skill-gap reports a month',
+      '200 company profiles a month',
+      '20 AI role-specific resumes a month',
+      '20 AI industry project idea sets & 10 research idea sets a month',
     ],
     ctaText: 'Get Gold',
     ctaHref: studentPortalUrl('/signup'),
@@ -251,6 +260,33 @@ const PRICING_GROUPS: PlanGroup[] = [
   },
 ]
 
+const UNIVERSITY_POINTS = [
+  {
+    title: 'Companies, drives and students in one place',
+    text: 'Track every recruiter, HR contact, drive and round result, with each student’s eligibility worked out for you.',
+  },
+  {
+    title: 'AI officer allocation',
+    text: 'AI suggests which placement officer should own which company, by region, sector, relationship and workload.',
+  },
+  {
+    title: 'Readiness analytics',
+    text: 'See which students are ready for which roles, branch by branch, and who needs training before the next drive.',
+  },
+  {
+    title: 'Verified student records',
+    text: 'Departments verify projects, internships and certifications, so recruiters see skills your college has checked.',
+  },
+  {
+    title: 'Curriculum and roadmaps',
+    text: 'Add your curriculum and every student gets a semester-by-semester roadmap built on your actual courses.',
+  },
+  {
+    title: 'Reports for leadership',
+    text: 'Daily officer updates, a digest for the head of placements and placement reports ready to share.',
+  },
+]
+
 const STUDENT_POINTS = [
   {
     title: 'Role readiness score',
@@ -309,6 +345,7 @@ const RECRUITER_POINTS = [
 const SECTION_NAV: Array<[string, string]> = [
   ['hero', 'Home'],
   ['features', 'Features'],
+  ['for-universities', 'For Universities'],
   ['for-students', 'For Students'],
   ['for-recruiters', 'For Recruiters'],
   ['how-it-works', 'How It Works'],
@@ -362,6 +399,7 @@ export default function Landing() {
             action: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
           },
           { name: 'Features', icon: LayoutGrid, action: scrollTo('features') },
+          { name: 'For Universities', icon: Building2, action: scrollTo('for-universities') },
           { name: 'For Students', icon: GraduationCap, action: scrollTo('for-students') },
           { name: 'For Recruiters', icon: Briefcase, action: scrollTo('for-recruiters') },
           { name: 'How It Works', icon: ListChecks, action: scrollTo('how-it-works') },
@@ -393,6 +431,21 @@ export default function Landing() {
         heading="Everything your placement cell runs on"
         subheading="Built for placement officers, heads and students — each college on its own secure subdomain."
         features={FEATURES}
+      />
+
+      <PortalSpotlight
+        id="for-universities"
+        badge="For Universities"
+        icon={Building2}
+        heading="Run your whole placement season from one place"
+        subheading="For placement cells, deans and leadership. Each university gets its own secure portal on a MyPlacements subdomain, with its staff, students and data kept apart from every other college."
+        points={UNIVERSITY_POINTS}
+        primary={{ text: 'Book a demo', href: 'mailto:hello@myplacements.in?subject=MyPlacements%20Demo%20-%20University' }}
+        secondary={SHOW_PRICING ? { text: 'See plans for colleges', href: '#pricing' } : undefined}
+        note="Already on MyPlacements? Use Find Portal to reach your university’s site."
+        preview={<UniversityPreview />}
+        reverse
+        className="bg-gray-950"
       />
 
       <PortalSpotlight

@@ -17,6 +17,15 @@ import {
   Crosshair,
   Gem,
   Radar,
+  Building2,
+  ScrollText,
+  Medal,
+  BookOpenCheck,
+  Map as MapIcon,
+  Newspaper,
+  Library,
+  Code2,
+  Lightbulb,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useDriveAlerts } from '@/store/driveAlerts'
@@ -24,18 +33,27 @@ import { SideNav, type SideNavItem } from '@/components/ui/sidebar'
 
 const NAV: SideNavItem[] = [
   { to: '/portal', label: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/portal/roadmap', label: 'Roadmap', icon: MapIcon },
   { to: '/portal/plan', label: 'My Plan', icon: CalendarCheck },
   { to: '/portal/progress', label: 'Progress', icon: TrendingUp },
   { to: '/portal/career', label: 'Career', icon: Compass },
   { to: '/portal/employers', label: 'Target an Employer', icon: Crosshair },
+  { to: '/portal/companies', label: 'Companies', icon: Building2 },
+  { to: '/portal/tech-news', label: 'MyTechRadar', icon: Newspaper },
   { to: '/portal/practice', label: 'Mock Practice', icon: MessageSquare },
+  { to: '/portal/coding', label: 'Coding Practice', icon: Code2 },
   { to: '/portal/drives', label: 'Jobs & Drives', icon: Briefcase },
   { to: '/portal/applications', label: 'Applications', icon: ListChecks },
+  { to: '/portal/competitions', label: 'Competitions', icon: Medal },
+  { to: '/portal/exams', label: 'Exams', icon: BookOpenCheck },
+  { to: '/portal/learning', label: 'Learn', icon: Library },
+  { to: '/portal/projects', label: 'Project Ideas', icon: Lightbulb },
   { to: '/portal/achievements', label: 'Achievements', icon: Trophy },
   { to: '/portal/passport', label: 'Passport', icon: SquareUser },
   { to: '/portal/visibility', label: 'Get Found', icon: Radar },
   { to: '/portal/mentoring', label: 'Mentoring', icon: HandHeart },
   { to: '/portal/skills', label: 'Skill Report', icon: Target },
+  { to: '/portal/resume-builder', label: 'My Resume', icon: ScrollText },
   { to: '/portal/resume', label: 'Resume Review', icon: FileText },
   { to: '/portal/subscription', label: 'Subscription', icon: Gem },
 ]

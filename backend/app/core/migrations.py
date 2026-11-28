@@ -322,6 +322,12 @@ _MIGRATIONS = [
     # One scheduled run a week; on-demand runs (triggered_by_id set) are not limited by it.
     "CREATE UNIQUE INDEX IF NOT EXISTS uq_tech_radar_scheduled_week ON tech_radar_scans (week) "
     "WHERE triggered_by_id IS NULL",
+    # Company directory: official recruitment channels per employer.
+    "ALTER TABLE company_profiles ADD COLUMN IF NOT EXISTS recruitment_channels JSON",
+    # Competition discovery: the weekly scan's switch, and its weekly lock.
+    "ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS competition_scan_schedule_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+    "CREATE UNIQUE INDEX IF NOT EXISTS uq_competition_scheduled_week ON competition_scans (week) "
+    "WHERE triggered_by_id IS NULL",
 ]
 
 # New values for existing native enum types. Stored labels are the enum *member

@@ -538,3 +538,124 @@ Return ONLY a JSON object:
         "improvements": _strs(data.get("improvements"), 5),
         "better_line": _str(data.get("better_line"), 400),
     }
+
+
+# ---------------------------------------------------------------------------
+# Role-specific resume (Premium)
+# ---------------------------------------------------------------------------
+
+
+def tailor_resume(*, base: dict, achievements: list[dict], role: str, company: Optional[str],
+                  job_description: Optional[str], requirements: list[str]) -> dict:
+    """A tailored version of the student's resume for one role.
+
+    Works only from what the student has: it may choose, order and re-word,
+    never add. The caller (services.role_resume) enforces that - unknown
+    achievement ids and skills the student has not shown are dropped there,
+    whatever the model returns."""
+    import json as _json
+
+    items = "\n".join(_json.dumps(a, ensure_ascii=False) for a in achievements) or "(none)"
+    target = role + (f" at {company}" if company else "")
+    jd = (job_description or "").strip()
+    prompt = f"""You are tailoring a student's resume for one target: {target}. The student is a college
+student in India applying for a graduate or internship role.
+
+The student's current resume text:
+- Headline: {base.get("headline") or "(none)"}
+- Summary: {base.get("summary") or "(none)"}
+- Skill groups: {_json.dumps(base.get("skills") or [], ensure_ascii=False)}
+- Education: {_json.dumps(base.get("education") or [], ensure_ascii=False)}
+
+The student's projects, internships, competitions, certifications and publications (one JSON per line;
+"id" identifies each):
+{items}
+
+What this role usually asks for: {", ".join(requirements) or "(no list on file)"}
+{("The job description the student pasted:" + chr(10) + jd[:4000]) if jd else ""}
+
+Write the tailored version. Strict rules - a resume must be true:
+- Use ONLY facts present above. Never invent a project, employer, metric, date, grade, tool or skill.
+- You may choose which achievements to include, order them by relevance to the role, and re-word each
+  description to lead with what matters for this role - but every claim must already be in its title,
+  description or skills.
+- Skills: only skills that already appear in the skill groups or an achievement's skills. You may
+  regroup and reorder them so the role's skills come first.
+- Skills the role asks for that the student has NOT shown go in "gaps", never on the resume.
+- Headline under 110 characters; summary two or three sentences, under 600 characters.
+
+Return one JSON object and nothing else:
+{{
+  "headline": "...",
+  "summary": "...",
+  "skills": [{{"group": "Languages", "items": ["..."]}}],
+  "include": [ids of achievements to keep, most relevant first],
+  "descriptions": {{"<id>": "re-worded description, under 500 characters"}},
+  "section_order": ["summary", "skills", "project", "internship", "education", "competition",
+                    "certification", "publication", "extra"],
+  "changes": ["three to six short notes on what you changed and why"],
+  "gaps": ["skills or experience the role asks for that the student has not shown"]
+}}"""
+    data = _ask(prompt, feature="resume.tailor", max_tokens=12000, effort="medium")
+    if not isinstance(data, dict):
+        raise CoachUnavailable("The AI coach's answer could not be read. Please try again.")
+    return data
+
+
+def suggest_projects(*, kind: str, profile: dict, focus: Optional[str], avoid: list[str]) -> list[dict]:
+    """Three project ideas for one student: ``kind`` "industry" or "research".
+
+    ``profile`` is what we know about the student (programme, skills, target
+    roles, the skills those roles still need, what their target employers have
+    published). The caller (services.project_ideas) cleans whatever comes back."""
+    import json as _json
+
+    if kind == "research":
+        brief = """Suggest three RESEARCH or deep-tech project ideas: an open question the student could
+investigate over a semester or two, the kind that leads to a final-year project, a paper, a patent
+search or a postgraduate application. Each must be doable by an undergraduate with college resources and
+free tools, and honest about what is unknown.
+
+For each idea give "research_question" (one sentence), "approach" (how they would investigate it),
+"tools" (free tools, public datasets or kits that suit it, named only if they genuinely exist and are
+well known), "search_terms" (four to six phrases to search for in Google Scholar or IEEE Xplore to find
+the existing literature) and "outcome" (what a good result looks like: a report, a prototype, a dataset).
+
+Do NOT cite papers, authors, journals, URLs or statistics. You cannot check them, and a student would
+rely on them. The search terms are how they find the real literature."""
+        extra = '"research_question": "...", "approach": "...", "tools": ["..."], "search_terms": ["..."], "outcome": "..."'
+    else:
+        brief = """Suggest three INDUSTRY project ideas: a project that a recruiter for the student's target
+roles would recognise as real work, that uses skills the student has and builds the ones their roles still
+need. Where the student's target employers have published what they are building (listed below), ground
+at least one idea in that, and say which item it relates to. Never claim anything about a company that is
+not in that list.
+
+For each idea give "problem" (the real-world problem, one or two sentences), "why_it_matters" (why an
+employer in this field would value it), "steps" (four to seven concrete build steps), "deliverables"
+(what they put on GitHub and in their resume) and "related_to" (the employer item it builds on, or "")."""
+        extra = ('"problem": "...", "why_it_matters": "...", "steps": ["..."], "deliverables": "...", '
+                 '"related_to": "..."')
+
+    prompt = f"""You are a placement mentor at an Indian college, suggesting projects to one student.
+
+{brief}
+
+About the student (JSON):
+{_json.dumps(profile, ensure_ascii=False)}
+
+{("The student asked to focus on: " + focus) if focus else "The student did not name a focus."}
+Do not repeat or closely resemble these projects they already have or were already given: {_json.dumps(avoid, ensure_ascii=False)}
+
+Pitch the difficulty at their semester and skills: stretching, but finishable. Plain, specific language,
+no buzzwords. Titles under 80 characters, summaries under 300.
+
+Return one JSON object and nothing else:
+{{"ideas": [{{"title": "...", "summary": "...", "difficulty": "beginner|intermediate|advanced",
+"weeks": number of weeks part-time, "skills_used": ["skills they already have"],
+"skills_new": ["skills it will teach them"], {extra}}}]}}"""
+    data = _ask(prompt, feature=f"projects.{kind}", max_tokens=12000, effort="medium")
+    ideas = data.get("ideas") if isinstance(data, dict) else None
+    if not isinstance(ideas, list) or not ideas:
+        raise CoachUnavailable("The AI coach's answer could not be read. Please try again.")
+    return [i for i in ideas if isinstance(i, dict)]

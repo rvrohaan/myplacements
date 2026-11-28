@@ -24,6 +24,14 @@ from app.routers import (
     entitlements,
     communications,
     companies,
+    company_directory,
+    competitions,
+    exam_pathways,
+    github,
+    hiring_patterns,
+    learning,
+    coding,
+    project_ideas,
     daily_updates,
     drives,
     employer_accounts,
@@ -39,6 +47,8 @@ from app.routers import (
     portal,
     insights,
     reports,
+    resume_builder,
+    roadmap,
     student_accounts,
     students,
     talent,
@@ -140,7 +150,24 @@ app.include_router(talent.college_router, prefix="/api")
 app.include_router(talent.admin_router, prefix="/api")
 app.include_router(tech_radar.router, prefix="/api")
 app.include_router(tech_radar.portal_router, prefix="/api")
+app.include_router(tech_radar.feed_router, prefix="/api")
 app.include_router(tech_radar.cron_router, prefix="/api")
+app.include_router(company_directory.portal_router, prefix="/api")
+app.include_router(company_directory.admin_router, prefix="/api")
+app.include_router(resume_builder.router, prefix="/api")
+app.include_router(competitions.portal_router, prefix="/api")
+app.include_router(competitions.router, prefix="/api")
+app.include_router(competitions.cron_router, prefix="/api")
+app.include_router(exam_pathways.portal_router, prefix="/api")
+app.include_router(exam_pathways.admin_router, prefix="/api")
+app.include_router(roadmap.portal_router, prefix="/api")
+app.include_router(roadmap.router, prefix="/api")
+app.include_router(github.portal_router, prefix="/api")
+app.include_router(hiring_patterns.portal_router, prefix="/api")
+app.include_router(learning.portal_router, prefix="/api")
+app.include_router(learning.admin_router, prefix="/api")
+app.include_router(coding.portal_router, prefix="/api")
+app.include_router(project_ideas.portal_router, prefix="/api")
 
 # Serve uploaded files (student resumes) read-only. Under /api so the dev proxy
 # forwards it and it stays same-origin in production.

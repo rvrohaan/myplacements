@@ -1,7 +1,9 @@
 """Free, Premium, Gold: what each plan includes, and spending against it.
 
-Only the features that cost real AI money per student are metered, by the
-calendar month. Everything a student needs to find and apply for jobs - job
+The features that cost real AI money per student are metered, by the
+calendar month - and so is the company directory: how many different
+companies' full profiles (details, links and current openings) a student can
+open a month (``company_profile``; reopening one is free). Everything a student needs to find and apply for jobs - job
 discovery, eligibility, the passport, achievements, progress, prep kits, mock
 exams from the question bank - is free on every plan and is not listed here.
 
@@ -37,7 +39,15 @@ FEATURES: dict[str, tuple[str, dict[str, int]]] = {
     "career_advice": ("AI career recommendations", {FREE: 1, PREMIUM: 3, GOLD: 10}),
     "resume_review": ("AI resume reviews", {FREE: 1, PREMIUM: 5, GOLD: 20}),
     "gap_report": ("AI skill-gap reports", {FREE: 1, PREMIUM: 5, GOLD: 20}),
+    "role_resume": ("AI role-specific resumes", {FREE: 0, PREMIUM: 5, GOLD: 20}),
+    "industry_projects": ("AI industry project ideas", {FREE: 0, PREMIUM: 5, GOLD: 20}),
+    "research_ideas": ("AI research project ideas", {FREE: 0, PREMIUM: 3, GOLD: 10}),
+    "company_profile": ("Company profiles", {FREE: 5, PREMIUM: 50, GOLD: 200}),
 }
+
+#: Features counted by something other than ``coach_usage`` - one row per
+#: distinct thing used, so they are not counted with ``count``.
+DISTINCT_FEATURES = {"company_profile"}
 
 #: What a plan costs. Checkout (services.payments) charges exactly these.
 PRICES_INR = {FREE: {"year": 0, "month": 0}, PREMIUM: {"year": 999, "month": 149},
@@ -46,6 +56,8 @@ PRICES_INR = {FREE: {"year": 0, "month": 0}, PREMIUM: {"year": 999, "month": 149
 #: Free forever, on every plan - listed so the portal can say so.
 ALWAYS_FREE = [
     "Job and internship discovery, with published eligibility",
+    "Browsing and searching the company directory",
+    "Resume builder: build, download and save a version each semester",
     "Placement passport and verified achievements",
     "Mock exams from the question bank",
     "Progress tracking and retakes",
@@ -103,6 +115,12 @@ def plan_of(db: Session, student: Student, today: Optional[date] = None) -> dict
 
 def used_this_month(db: Session, student: Student, feature: str, today: Optional[date] = None) -> int:
     today = today or local_today()
+    if feature == "company_profile":
+        from app.models.company_directory import DirectoryUnlock
+
+        return (db.query(func.count(DirectoryUnlock.id))
+                .filter(DirectoryUnlock.student_id == student.id,
+                        DirectoryUnlock.month == _month_start(today)).scalar()) or 0
     total = (db.query(func.coalesce(func.sum(CoachUsage.count), 0))
              .filter(CoachUsage.student_id == student.id, CoachUsage.kind == feature,
                      CoachUsage.day >= _month_start(today), CoachUsage.day <= today)
@@ -133,6 +151,8 @@ def check(db: Session, student: Student, feature: str, today: Optional[date] = N
     today = today or local_today()
     plan = plan_of(db, student, today)["plan"]
     limit = allowances[plan]
+    if limit == 0:
+        raise QuotaExceeded(f"{label} aren't included in the {_LABEL[plan]} plan." + _upgrade_hint(feature, plan))
     if used_this_month(db, student, feature, today) >= limit:
         resets = _next_month(today)
         raise QuotaExceeded(
@@ -144,7 +164,7 @@ def check(db: Session, student: Student, feature: str, today: Optional[date] = N
 def count(db: Session, student: Student, feature: str, today: Optional[date] = None) -> None:
     """Record one use. Flushes; the caller's commit makes it stick, together
     with whatever the call produced."""
-    if feature not in FEATURES:
+    if feature not in FEATURES or feature in DISTINCT_FEATURES:
         raise ValueError(f"unknown metered feature {feature!r}")
     today = today or local_today()
     row = (db.query(CoachUsage)

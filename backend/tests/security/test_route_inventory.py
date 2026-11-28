@@ -62,6 +62,7 @@ PUBLIC_ENDPOINTS = {
     ("POST", "/api/daily-updates/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
     ("POST", "/api/job-leads/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
     ("POST", "/api/tech-radar/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
+    ("POST", "/api/competitions/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
 }
 
 

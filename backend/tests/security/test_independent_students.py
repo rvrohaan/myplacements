@@ -204,3 +204,15 @@ def test_links_follow_the_link_domain(monkeypatch):
     assert links.student_url("/verify-email/x") == "http://students.localhost:5173/verify-email/x"
     monkeypatch.setattr(settings, "LINK_BASE_DOMAIN", "")
     assert links.student_url("/x").endswith(f"students.{settings.BASE_DOMAIN}/x")
+
+
+def test_a_typed_employer_stays_on_the_target(make_client, db, outbox):
+    c, h = _verified(make_client, outbox, db)
+    targets = [{"role": "Software Developer", "company": "Wipro"},
+               {"role": "Software Developer", "company": "wipro"},
+               {"role": "Software Developer", "company": "Infosys"},
+               {"role": "Software Developer"}]
+    r = c.put("/api/portal/me/career", headers=h, json={"targets": targets})
+    assert r.status_code == 200, r.text
+    assert [(t["role"], t.get("company")) for t in r.json()["targets"]] == [
+        ("Software Developer", "Wipro"), ("Software Developer", "Infosys"), ("Software Developer", None)]

@@ -25,6 +25,15 @@ from app.models.entitlement import PlanGrant
 from app.models.payment import PaymentOrder
 from app.models.hiring import Employer, HiringOrg, ProfileUnlock, ShortlistEntry
 from app.models.tech_radar import TechDevelopment, TechRadarCompany, TechRadarScan
+from app.models.company_directory import CompanyProfile, DirectoryUnlock
+from app.models.resume import ResumeDraft, ResumeSnapshot, RoleResume
+from app.models.github import GitHubAccount, GitHubRepo
+from app.models.learning import LearningProgress, LearningResource
+from app.models.coding import CodingAttempt
+from app.models.project_idea import ProjectIdea
+from app.models.competition import Competition, CompetitionInterest, CompetitionScan
+from app.models.exam_pathway import ExamFollow, ExamPathway
+from app.models.curriculum import CurriculumCourse, StudentCourse
 from app.models.platform_setting import PlatformSetting, get_platform_settings
 
 __all__ = [
@@ -56,4 +65,13 @@ __all__ = [
     "PaymentOrder",
     "HiringOrg", "Employer", "ProfileUnlock", "ShortlistEntry",
     "TechRadarScan", "TechRadarCompany", "TechDevelopment",
+    "CompanyProfile", "DirectoryUnlock",
+    "ResumeDraft", "ResumeSnapshot", "RoleResume",
+    "Competition", "CompetitionInterest", "CompetitionScan",
+    "ExamPathway", "ExamFollow",
+    "CurriculumCourse", "StudentCourse",
+    "GitHubAccount", "GitHubRepo",
+    "LearningResource", "LearningProgress",
+    "CodingAttempt",
+    "ProjectIdea",
 ]

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Award, BadgeCheck, Briefcase, Clock, ExternalLink, FolderGit2, Medal, Pencil, Plus, ScrollText, Send,
   Trash2, TriangleAlert, UserRound, Building2,
@@ -12,6 +13,7 @@ import { useConfirm } from '@/components/ui/confirm-context'
 import { Modal, ModalCancelButton, ModalClose, ModalTitle } from '@/components/ui/modal'
 import { ghostBtn, inputClass, primaryBtn } from '@/pages/mentoring/mentoring-ui'
 import { apiError, ErrorNote } from './coach-ui'
+import GitHubCard from './GitHubCard'
 
 /**
  * The student's projects, internships and certifications, each one something a
@@ -58,6 +60,17 @@ export default function Achievements() {
   const [error, setError] = useState('')
   const [editing, setEditing] = useState<Achievement | 'new' | null>(null)
   const [busy, setBusy] = useState<number | null>(null)
+  // ?add=competition&title=...&organisation=...&url=... opens "Add" filled in -
+  // how the Competitions page hands over a contest the student took part in.
+  const [params, setParams] = useSearchParams()
+  const [prefill, setPrefill] = useState<Partial<Draft> | null>(null)
+  useEffect(() => {
+    const kind = params.get('add') as AchievementKind | null
+    if (!kind || !(['project', 'internship', 'certification', 'competition', 'publication'] as string[]).includes(kind)) return
+    setPrefill({ kind, title: params.get('title') ?? '', organisation: params.get('organisation') ?? '', url: params.get('url') ?? '' })
+    setEditing('new')
+    setParams({}, { replace: true })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Verification is done by a college's staff; a student with no college keeps
   // their entries as their own.
   const canVerify = !!useAuthStore((s) => s.user?.college_id)
@@ -129,6 +142,8 @@ export default function Achievements() {
         <Count label="Waiting for review" value={pending} tone="text-amber-700" />
       </div>
 
+      <GitHubCard onProjectAdded={load} />
+
       {items.length === 0 ? (
         <div className="bg-white rounded-xl border border-dashed border-gray-300 p-8 text-center">
           <FolderGit2 className="w-8 h-8 text-gray-300 mx-auto mb-2" />
@@ -145,8 +160,9 @@ export default function Achievements() {
       )}
 
       {editing && (
-        <AchievementModal initial={editing === 'new' ? null : editing} canVerify={canVerify} onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); load() }} />
+        <AchievementModal initial={editing === 'new' ? null : editing} prefill={editing === 'new' ? prefill : null}
+          canVerify={canVerify} onClose={() => { setEditing(null); setPrefill(null) }}
+          onSaved={() => { setEditing(null); setPrefill(null); load() }} />
       )}
     </div>
   )
@@ -253,12 +269,14 @@ function toDraft(a: Achievement | null): Draft {
   }
 }
 
-function AchievementModal({ initial, canVerify, onClose, onSaved }: { initial: Achievement | null; canVerify: boolean; onClose: () => void; onSaved: () => void }) {
+function AchievementModal({ initial, prefill, canVerify, onClose, onSaved }: {
+  initial: Achievement | null; prefill?: Partial<Draft> | null; canVerify: boolean; onClose: () => void; onSaved: () => void
+}) {
   const toast = useToast()
-  const [form, setForm] = useState<Draft>(() => toDraft(initial))
+  const [form, setForm] = useState<Draft>(() => ({ ...toDraft(initial), ...(prefill ?? {}) }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const start = toDraft(initial)
+  const start = { ...toDraft(initial), ...(prefill ?? {}) }
   const dirty = (Object.keys(form) as (keyof Draft)[]).some((k) => form[k] !== start[k])
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setForm((f) => ({ ...f, [k]: v })); setError('') }
   const reviewed = initial && (initial.status === 'verified' || initial.status === 'rejected')

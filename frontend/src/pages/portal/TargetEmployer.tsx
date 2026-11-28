@@ -12,6 +12,7 @@ import { cn, formatDate } from '@/lib/utils'
 import { useToast } from '@/components/ui/toast'
 import { ghostBtn, inputClass, primaryBtn } from '@/pages/mentoring/mentoring-ui'
 import { apiError, BAND, ErrorNote, ScoreRing } from './coach-ui'
+import HiringPatterns from './HiringPatterns'
 
 /**
  * Reverse placement engineering: pick an employer and one of its roles, see
@@ -104,27 +105,38 @@ export default function TargetEmployer() {
   }
 
   // Deep link (?company=&role=, or ?company_name=&job_role=) - analyse straight away.
+  // A link naming only the company (the company directory's) just preselects it:
+  // the student still has to say which role.
   useEffect(() => {
-    if (options && !gap && (params.get('company') || (independent && params.get('company_name') && params.get('job_role')))) analyse()
+    if (options && !gap && ((params.get('company') && params.get('role')) || (independent && params.get('company_name') && params.get('job_role')))) analyse()
   }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Which analysis is already one of the student's targets, so the button can
+  // say so rather than looking as if nothing happened.
+  const [targeted, setTargeted] = useState<string | null>(null)
+  const gapKey = gap ? `${gap.company.id ?? gap.company.name.toLowerCase()}|${gap.role.title.toLowerCase()}` : null
+  const sameTarget = (t: CareerProfile['targets'][number]) => !!gap && t.role.toLowerCase() === gap.role.title.toLowerCase()
+    && (gap.company.id ? t.company_id === gap.company.id
+      : !t.company_id && (t.company ?? '').toLowerCase() === gap.company.name.toLowerCase())
 
   const makeTarget = async () => {
     if (!gap) return
     setBusy('target')
     try {
       const { data: profile } = await api.get<CareerProfile>('/portal/me/career')
-      const exists = profile.targets.some((t) => t.company_id === gap.company.id && t.role.toLowerCase() === gap.role.title.toLowerCase())
-      if (exists) { toast.info('Already one of your targets'); return }
+      if (profile.targets.some(sameTarget)) {
+        setTargeted(gapKey)
+        toast.info('Already one of your targets')
+        return
+      }
       if (profile.targets.length >= MAX_TARGETS) { toast.info(`You can focus on up to ${MAX_TARGETS} targets. Remove one on the Career page first.`); return }
-      // A typed-in employer has no record to tie the target to: it becomes the role.
+      // An employer on the college's books is tied by id; a typed one by name.
       const target = gap.company.id
         ? { role: gap.role.title, skills: [], company_id: gap.company.id, role_id: gap.role.id ?? undefined }
-        : { role: gap.role.title, skills: [] }
-      if (!gap.company.id && profile.targets.some((t) => !t.company_id && t.role.toLowerCase() === gap.role.title.toLowerCase())) {
-        toast.info('Already one of your targets'); return
-      }
+        : { role: gap.role.title, skills: [], company: gap.company.name }
       await api.put('/portal/me/career', { targets: [...profile.targets, target] })
-      toast.success(gap.company.id ? `${gap.role.title} at ${gap.company.name} is now a target` : `${gap.role.title} is now a target`)
+      setTargeted(gapKey)
+      toast.success(`${gap.role.title} at ${gap.company.name} is now a target`)
     } catch (e) {
       toast.error(apiError(e, 'Could not save the target.'))
     } finally {
@@ -209,12 +221,14 @@ export default function TargetEmployer() {
       )}
 
       {error && options && <ErrorNote text={error} />}
-      {gap && <GapView gap={gap} busy={busy} onTarget={makeTarget} onPlan={buildPlan} />}
+      {gap && <GapView gap={gap} busy={busy} targeted={targeted === gapKey} onTarget={makeTarget} onPlan={buildPlan} />}
     </div>
   )
 }
 
-function GapView({ gap, busy, onTarget, onPlan }: { gap: EmployerGap; busy: 'target' | 'plan' | null; onTarget: () => void; onPlan: () => void }) {
+function GapView({ gap, busy, targeted, onTarget, onPlan }: {
+  gap: EmployerGap; busy: 'target' | 'plan' | null; targeted: boolean; onTarget: () => void; onPlan: () => void
+}) {
   const band = BAND[gap.readiness.band]
   const pay = lpa(gap.role.ctc_min, gap.role.ctc_max)
   const practice = `/portal/practice?${new URLSearchParams(gap.company.id
@@ -236,7 +250,13 @@ function GapView({ gap, busy, onTarget, onPlan }: { gap: EmployerGap; busy: 'tar
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={onTarget} disabled={!!busy} className={ghostBtn}><Target className="w-4 h-4" />{busy === 'target' ? 'Saving…' : 'Make this a target'}</button>
+          {targeted ? (
+            <Link to="/portal/career" className={cn(ghostBtn, 'text-green-700 border-green-200 bg-green-50 hover:bg-green-100')}>
+              <Check className="w-4 h-4" />Your target · view
+            </Link>
+          ) : (
+            <button onClick={onTarget} disabled={!!busy} className={ghostBtn}><Target className="w-4 h-4" />{busy === 'target' ? 'Saving…' : 'Make this a target'}</button>
+          )}
           <button onClick={onPlan} disabled={!!busy} className={primaryBtn}><CalendarCheck className="w-4 h-4" />{busy === 'plan' ? 'Building your plan…' : 'Build a 30-day plan'}</button>
         </div>
       </section>
@@ -327,6 +347,7 @@ function GapView({ gap, busy, onTarget, onPlan }: { gap: EmployerGap; busy: 'tar
           <Link to={practice} className={cn(ghostBtn, 'mt-3')}><ClipboardList className="w-3.5 h-3.5" />Sit a {gap.company.name} paper</Link>
         </section>
       </div>
+      {gap.company.id && <HiringPatterns companyId={gap.company.id} companyBar={false} />}
       <StudentTechRadar companyId={gap.company.id} companyName={gap.company.id ? null : gap.company.name} />
     </div>
   )

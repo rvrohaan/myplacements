@@ -365,3 +365,70 @@ def news_for(db: Session, student: Student, today: Optional[date] = None, limit:
                     TechDevelopment.retrieved_at >= since)
             .order_by(TechDevelopment.retrieved_at.desc()).limit(limit).all())
     return [to_dict(d) for d in rows]
+
+
+FEED_DAYS = 180
+FEED_PAGE = 20
+SCOPES = ("targets", "college", "all")
+
+
+def college_companies(db: Session, student: Student) -> dict[str, str]:
+    """company key -> name for the employers on the student's college's books."""
+    if student.college_id is None:
+        return {}
+    rows = db.query(Company.name).filter(
+        Company.college_id == student.college_id,
+        Company.review_status.is_(None) | (Company.review_status == "approved"))
+    return {company_key(n): n for (n,) in rows if company_key(n)}
+
+
+def feed(db: Session, student: Student, *, scope: Optional[str] = None, company: Optional[str] = None,
+         skill: Optional[str] = None, page: int = 0) -> dict:
+    """The student's news page: what employers published about their own
+    technology in the last ``FEED_DAYS``, newest first. ``scope`` narrows it to
+    the companies they're aiming at or their college works with; with none
+    given it picks the narrowest that has anything."""
+    from app.models.student_skill import StudentSkill
+
+    targets, college = student_companies(db, student), college_companies(db, student)
+    since = datetime.utcnow() - timedelta(days=FEED_DAYS)
+    base = db.query(TechDevelopment).filter(TechDevelopment.hidden.is_(False), TechDevelopment.retrieved_at >= since)
+
+    def keys_for(s):
+        return list(targets) if s == "targets" else list(college) if s == "college" else None
+
+    def scoped(s):
+        keys = keys_for(s)
+        return base if keys is None else base.filter(TechDevelopment.company_key.in_(keys or ["-"]))
+
+    counts = {s: scoped(s).count() for s in SCOPES}
+    if scope not in SCOPES:
+        scope = next((s for s in SCOPES if counts[s]), "all")
+    q = scoped(scope)
+    if company:
+        q = q.filter(TechDevelopment.company_key == company_key(company))
+    rows = q.order_by(TechDevelopment.published_on.desc().nullslast(), TechDevelopment.retrieved_at.desc()).all()
+    mine = {k.lower() for (k,) in db.query(StudentSkill.skill).filter(StudentSkill.student_id == student.id)}
+
+    facets_companies: dict[str, int] = {}
+    facets_skills: dict[str, int] = {}
+    for d in rows:
+        facets_companies[d.company_name] = facets_companies.get(d.company_name, 0) + 1
+        for sk in d.skills or []:
+            facets_skills[sk] = facets_skills.get(sk, 0) + 1
+    if skill:
+        rows = [d for d in rows if skill.lower() in {x.lower() for x in d.skills or []}]
+    total = len(rows)
+    page = max(0, page)
+    items = []
+    for d in rows[page * FEED_PAGE:(page + 1) * FEED_PAGE]:
+        item = to_dict(d)
+        item["you_know"] = [x for x in item["skills"] if x.lower() in mine]
+        item["to_learn"] = [x for x in item["skills"] if x.lower() not in mine]
+        item["yours"] = d.company_key in targets
+        items.append(item)
+    top = lambda m, n: [{"name": k, "count": v} for k, v in sorted(m.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]
+    return {"scope": scope, "counts": counts, "has_targets": bool(targets), "has_college": bool(college),
+            "items": items, "total": total, "page": page, "page_size": FEED_PAGE,
+            "companies": top(facets_companies, 30), "skills": top(facets_skills, 20)}
+

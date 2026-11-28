@@ -178,7 +178,7 @@ function TodayPanel({ today }: { today: TodayView | null }) {
       {today?.tech_news && today.tech_news.length > 0 && (
         <p className="text-sm text-primary-800 bg-primary-50 border border-primary-100 rounded-lg px-2.5 py-1.5">
           New at {today.tech_news[0].company}: {today.tech_news[0].title}
-          {today.tech_news.length > 1 && ` (+${today.tech_news.length - 1} more)`} — see Target an Employer
+          {today.tech_news.length > 1 && ` (+${today.tech_news.length - 1} more)`} — <Link to="/portal/tech-news" className="underline">see MyTechRadar</Link>
         </p>
       )}
       {!today?.has_plan ? (

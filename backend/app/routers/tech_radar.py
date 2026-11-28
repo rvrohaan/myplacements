@@ -83,6 +83,23 @@ def student_radar(
             "developments": tech_radar.for_company(db, name, limit=6)}
 
 
+feed_router = APIRouter(prefix="/portal/tech-news", tags=["tech-radar"])
+
+
+@feed_router.get("")
+def student_feed(
+    scope: Optional[str] = Query(default=None, max_length=16),
+    company: Optional[str] = Query(default=None, max_length=200),
+    skill: Optional[str] = Query(default=None, max_length=80),
+    page: int = Query(default=0, ge=0, le=500),
+    student: Student = Depends(get_current_student),
+    db: Session = Depends(get_db),
+):
+    """The student's MyTechRadar page. Public information about employers'
+    technology; only the matching to the student is personal."""
+    return tech_radar.feed(db, student, scope=scope, company=company, skill=skill, page=page)
+
+
 # --- Platform owner -----------------------------------------------------------------
 
 

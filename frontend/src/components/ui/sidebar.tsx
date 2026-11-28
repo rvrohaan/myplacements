@@ -30,6 +30,10 @@ import {
   Gauge,
   Gem,
   type LucideIcon,
+  Medal,
+  BookOpenCheck,
+  BookMarked,
+  Library,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Link, useLocation } from "react-router-dom";
@@ -111,6 +115,7 @@ const navItems = [
   { to: "/training", icon: BookOpen, label: "Training" },
   { to: "/competencies", icon: Network, label: "Competencies" },
   // curriculumOnly: who can change a curriculum - leadership, and HoDs.
+  { to: "/curriculum", icon: BookMarked, label: "Curriculum", curriculumOnly: true },
   { to: "/curriculum-gaps", icon: Layers, label: "Curriculum Gaps", curriculumOnly: true },
   { to: "/mentoring", icon: HandHeart, label: "Mentoring" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
@@ -121,6 +126,10 @@ const navItems = [
   { to: "/ai-usage", icon: Gauge, label: "AI Usage", consoleOnly: true, superAdminOnly: true },
   { to: "/plans", icon: Gem, label: "Plans", consoleOnly: true, superAdminOnly: true },
   { to: "/employers", icon: BriefcaseBusiness, label: "Employers", consoleOnly: true, superAdminOnly: true },
+  { to: "/company-directory", icon: Building2, label: "Company Directory", consoleOnly: true, superAdminOnly: true },
+  { to: "/competitions", icon: Medal, label: "Competitions", consoleOnly: true, superAdminOnly: true },
+  { to: "/exam-pathways", icon: BookOpenCheck, label: "Exams", consoleOnly: true, superAdminOnly: true },
+  { to: "/learning-resources", icon: Library, label: "Learning Library", consoleOnly: true, superAdminOnly: true },
 ];
 
 function initials(name?: string) {
@@ -232,7 +241,7 @@ export function SideNav({
                     {items.map(({ to, icon: Icon, label, end, badge }) => {
                       const isActive = end
                         ? pathname === to || pathname === `${to}/`
-                        : pathname.startsWith(to);
+                        : pathname === to || pathname.startsWith(`${to}/`);
                       const showBadge = !!badge && badge > 0;
                       return (
                         <Link

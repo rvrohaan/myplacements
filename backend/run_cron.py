@@ -1,6 +1,6 @@
 """Scheduler tick for the unattended jobs. Run this hourly.
 
-Three endpoints are called in turn:
+Four endpoints are called in turn:
 
   * POST /api/daily-updates/cron/run - works out per college whether a filing
     reminder or the leadership digest is due, from that college's own cutoff.
@@ -9,6 +9,8 @@ Three endpoints are called in turn:
     while a super_admin has the daily scan switched on (it ships switched off).
   * POST /api/tech-radar/cron/run - the weekly TechRadar read of employers'
     engineering blogs and newsrooms; switched off until a super_admin starts it.
+  * POST /api/competitions/cron/run - the weekly search for open hackathons and
+    competitions for students; also switched off until a super_admin starts it.
 
 Safe to run more often than needed and safe to retry: both endpoints keep a run
 log, so a repeated tick sends nothing twice and searches nothing twice.
@@ -39,6 +41,7 @@ TICKS = [
     ("/api/daily-updates/cron/run", 120),
     ("/api/job-leads/cron/run", 60),
     ("/api/tech-radar/cron/run", 60),
+    ("/api/competitions/cron/run", 60),
 ]
 
 

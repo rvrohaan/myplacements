@@ -921,6 +921,400 @@ def discover_tech_developments(
                                       "model": TECH_RADAR_MODEL}
 
 
+# --- company directory --------------------------------------------------------
+
+DIRECTORY_MODEL = TECH_RADAR_MODEL
+DIRECTORY_MAX_SEARCHES = 3
+DIRECTORY_MAX_FETCHES = 3
+
+_PROFILE_TEXT = {"sector": 120, "about": 600, "products_services": 600, "headquarters": 160,
+                 "locations": 400, "size": 60, "tech_stack": 300}
+_PROFILE_LINKS = ("website", "careers_url", "engineering_blog_url")
+
+
+def _host(url: str) -> str:
+    from urllib.parse import urlsplit
+
+    host = (urlsplit(url).hostname or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def describe_company(*, company: str, website: Optional[str] = None) -> tuple[dict, dict]:
+    """A draft public profile of one employer, from its own official pages.
+
+    Returns ``(fields, meta)``; ``meta["sources"]`` lists the pages it was
+    written from. The draft is for the platform owner to check before anything
+    reaches a student, but the links are checked here: a link is kept only when
+    the model was shown that page or another page on the same host, so an
+    invented careers site never makes it into the form.
+
+    Raises ``ScanUnavailable`` when there is no API key or the call fails.
+    """
+    if not settings.ANTHROPIC_API_KEY.strip():
+        raise ScanUnavailable("No Anthropic API key configured")
+    hint = f"Its website is probably {website}." if website else "Find its official website yourself."
+    prompt = f"""You are writing a short, factual public profile of the employer "{company}" for a
+directory that engineering and management students in India use to research companies. {hint}
+
+Use the company's own official pages first (its website, careers site, about/investor pages). Do not
+rely on job boards, aggregators, Glassdoor, LinkedIn or news gossip. Write in your own words.
+
+Return one JSON object and nothing else:
+{{
+  "name": "the company's usual name, e.g. 'Infosys'",
+  "sector": "one short sector label, e.g. 'IT Services', 'Automotive', 'Banking & Financial Services'",
+  "about": "two or three plain sentences: what the company does and for whom (under 500 characters)",
+  "products_services": "its main products, platforms or service lines, comma-separated",
+  "headquarters": "city, country",
+  "locations": "its main offices or hiring locations in India, comma-separated, or null",
+  "size": "approximate employee count, e.g. '3,00,000+' or '500-1,000', or null",
+  "tech_stack": "technologies it is publicly known to use or build, comma-separated, or null",
+  "website": "the official website's URL",
+  "careers_url": "the official careers / jobs page URL, or null",
+  "engineering_blog_url": "the official engineering or technology blog URL, or null",
+  "recruitment_channels": [
+    {{"kind": "campus_programme" | "job_portal" | "internship" | "social" | "email" | "fraud_notice",
+      "label": "its official name, e.g. 'TCS National Qualifier Test (NQT)', 'Wipro Elite NLTH'",
+      "url": "the page's URL (not for kind email)",
+      "email": "the address (kind email only)",
+      "note": "one short line for a student: who it is for or how it works, or null"}}
+  ]
+}}
+
+recruitment_channels lists the company's OWN official ways for graduates to apply, beyond the main
+careers page: its campus or fresher hiring programme, its official application portal, its internship
+programme, its official careers page on LinkedIn or similar, an official recruitment email address
+published on its own website, and its own warning page about fake job offers if it has one. Up to 8.
+Never a recruiter's or employee's personal contact, never a job board or consultancy, and never an email
+address on gmail, yahoo or any domain other than the company's own. Use [] if you find none.
+
+Rules:
+- Every URL must be one you actually opened or saw in a search result. Never construct or guess a URL;
+  use null instead.
+- If you are not sure of a fact, use null rather than guessing.
+- Return only the JSON object."""
+    client = _get_client().with_options(timeout=TECH_RADAR_TIMEOUT_SECONDS)
+    tools = [
+        {"type": "web_search_20260209", "name": "web_search", "max_uses": DIRECTORY_MAX_SEARCHES},
+        {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": DIRECTORY_MAX_FETCHES},
+    ]
+    messages = [{"role": "user", "content": prompt}]
+    seen_urls: set = set()
+    searches = 0
+    try:
+        for _ in range(TECH_RADAR_MAX_CONTINUATIONS + 1):
+            response = client.messages.create(
+                model=DIRECTORY_MODEL, max_tokens=3000, tools=tools, messages=messages,
+            )
+            ai_usage.record(response, "directory.describe")
+            urls, used = _result_urls(response.content)
+            seen_urls |= urls
+            searches += used
+            if response.stop_reason != "pause_turn":
+                break
+            messages = messages[:1] + [{"role": "assistant", "content": response.content}]
+        else:
+            raise ScanUnavailable("Search did not finish within the allowed continuations")
+    except ScanUnavailable:
+        raise
+    except anthropic.APIError as exc:
+        raise ScanUnavailable(f"Anthropic API error: {exc}") from exc
+    except Exception as exc:  # noqa: BLE001 - reported to the caller
+        raise ScanUnavailable(str(exc)) from exc
+
+    data: dict = {}
+    for text in reversed(_text_blocks(response.content)):
+        try:
+            parsed = _extract_json(text)
+        except (ValueError, json.JSONDecodeError):
+            continue
+        if isinstance(parsed, dict):
+            data = parsed
+            break
+    if not data:
+        raise ScanUnavailable("The reply had no profile in it")
+
+    fields: dict = {"name": _clean(data.get("name"), 200)}
+    for key, limit in _PROFILE_TEXT.items():
+        fields[key] = _clean(data.get(key), limit)
+    seen_hosts = {_host(u) for u in seen_urls}
+    dropped = []
+    for key in _PROFILE_LINKS:
+        url = _clean(data.get(key), 500)
+        if url and not url.lower().startswith(("http://", "https://")):
+            url = None
+        if url and url not in seen_urls and _host(url) not in seen_hosts:
+            dropped.append(url)
+            url = None
+        fields[key] = url
+    channels = []
+    for item in data.get("recruitment_channels") if isinstance(data.get("recruitment_channels"), list) else []:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "").strip()
+        entry = {"kind": kind, "label": _clean(item.get("label"), 80), "note": _clean(item.get("note"), 200)}
+        if kind == "email":
+            # An address cannot be checked against what was opened; the
+            # caller checks it is on the company's own domain.
+            entry["email"] = _clean(item.get("email"), 200)
+        else:
+            url = _clean(item.get("url"), 500)
+            if not url or not url.lower().startswith(("http://", "https://")):
+                continue
+            if url not in seen_urls and _host(url) not in seen_hosts:
+                dropped.append(url)
+                continue
+            entry["url"] = url
+        channels.append(entry)
+    fields["recruitment_channels"] = channels[:8]
+    return fields, {"searches": searches, "sources": sorted(seen_urls)[:20], "dropped": dropped,
+                    "model": DIRECTORY_MODEL}
+
+
+# --- competition discovery -----------------------------------------------------
+
+COMPETITION_MODEL = TECH_RADAR_MODEL
+COMPETITION_MAX_SEARCHES = 6
+COMPETITION_MAX_FETCHES = 4
+COMPETITION_ITEMS = 20
+_COMPETITION_KINDS = ("hackathon", "coding_contest", "case_competition", "ideathon", "quiz", "design", "olympiad",
+                      "research", "other")
+_COMPETITION_DISCIPLINES = ("any", "engineering", "computer_science", "management", "commerce", "science", "design",
+                            "law", "medicine_pharmacy", "arts")
+
+
+def discover_competitions(*, today: date, known: Optional[list] = None) -> tuple[list, dict]:
+    """Competitions open to college students in India whose registration is
+    still open, each with the link to register.
+
+    Returns ``(items, meta)``. Only items whose registration link the model was
+    actually shown are returned - a made-up link here sends a student to
+    register somewhere that is not the contest - so the guard drops rather
+    than flags. Raises ``ScanUnavailable`` when there is no key or the call fails.
+    """
+    if not settings.ANTHROPIC_API_KEY.strip():
+        raise ScanUnavailable("No Anthropic API key configured")
+    already = "\n".join(f"- {k}" for k in (known or [])[:60]) or "- nothing yet"
+    prompt = f"""You are finding competitions that college students in India can enter now. Today is {today.isoformat()}.
+
+Find up to {COMPETITION_ITEMS} competitions whose registration is OPEN today (the deadline is after today, or
+registration is clearly still open): hackathons, coding contests, case-study and business competitions,
+ideathons, quizzes, design challenges, olympiads, and student research or paper competitions. Cover a mix of
+disciplines - engineering and computer science, but also management, commerce, design, science and law - and
+both national (e.g. government or industry-run) and online contests.
+
+Use the organiser's own page or the official registration platform the organiser uses (for example Unstop,
+Devfolio, HackerEarth, Kaggle, Codeforces, MLH, or a government portal). Never a blog post, news article,
+aggregator list or social media post as the registration link.
+
+Already recorded (do not repeat):
+{already}
+
+Return a JSON array and nothing else. Each element:
+{{
+  "title": "the competition's name",
+  "organiser": "who runs it",
+  "kind": one of {list(_COMPETITION_KINDS)},
+  "mode": "online" | "offline" | "hybrid",
+  "location": "city, or null if online",
+  "eligibility": "who may enter, in one sentence: year of study, degree, team size rules",
+  "disciplines": a list from {list(_COMPETITION_DISCIPLINES)} ("any" if open to all),
+  "skills": ["2 to 6 skills it rewards, as on a resume"],
+  "summary": "one or two sentences in your own words, under 300 characters",
+  "prizes": "prizes or perks in a few words, or null",
+  "team_size": "e.g. '1-4', or null",
+  "fee": "'Free' or the fee, or null if not stated",
+  "registration_url": "the direct link to register or to the official page with the register button",
+  "registration_deadline": "YYYY-MM-DD, or null if not stated",
+  "starts_on": "YYYY-MM-DD, or null",
+  "ends_on": "YYYY-MM-DD, or null"
+}}
+
+Rules:
+- Every registration_url must be a link you actually opened or saw in a search result. Never construct,
+  guess or complete a URL. If you cannot produce the real link, leave the competition out.
+- Leave out anything whose registration has closed, anything that charges a large fee to apply for a job,
+  and anything that is really a paid course.
+- Summaries are paraphrases. Return only the JSON array."""
+    client = _get_client().with_options(timeout=TECH_RADAR_TIMEOUT_SECONDS)
+    tools = [
+        {"type": "web_search_20260209", "name": "web_search", "max_uses": COMPETITION_MAX_SEARCHES},
+        {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": COMPETITION_MAX_FETCHES},
+    ]
+    messages = [{"role": "user", "content": prompt}]
+    seen_urls: set = set()
+    searches = 0
+    try:
+        for _ in range(TECH_RADAR_MAX_CONTINUATIONS + 1):
+            response = client.messages.create(
+                model=COMPETITION_MODEL, max_tokens=8000, tools=tools, messages=messages,
+            )
+            ai_usage.record(response, "competitions.scan")
+            urls, used = _result_urls(response.content)
+            seen_urls |= urls
+            searches += used
+            if response.stop_reason != "pause_turn":
+                break
+            messages = messages[:1] + [{"role": "assistant", "content": response.content}]
+        else:
+            raise ScanUnavailable("Search did not finish within the allowed continuations")
+    except ScanUnavailable:
+        raise
+    except anthropic.APIError as exc:
+        raise ScanUnavailable(f"Anthropic API error: {exc}") from exc
+    except Exception as exc:  # noqa: BLE001 - reported to the caller as a failed scan
+        raise ScanUnavailable(str(exc)) from exc
+
+    def words(value, limit: int, allowed=None) -> list:
+        if not isinstance(value, list):
+            return []
+        out = []
+        for v in value:
+            text = _clean(v, 60)
+            if not text:
+                continue
+            if allowed is not None:
+                text = text.lower()
+                if text not in allowed:
+                    continue
+            if text.lower() not in {o.lower() for o in out}:
+                out.append(text)
+        return out[:limit]
+
+    items, dropped = [], 0
+    for item in _parse_lead_json(response.content):
+        if not isinstance(item, dict):
+            continue
+        title = _clean(item.get("title"), 200)
+        url = _clean(item.get("registration_url"), 500)
+        if not title or not url or not url.lower().startswith(("http://", "https://")):
+            continue
+        if url not in seen_urls:
+            dropped += 1
+            continue
+        kind = str(item.get("kind") or "").strip().lower()
+        mode = str(item.get("mode") or "").strip().lower()
+        items.append({
+            "title": title,
+            "organiser": _clean(item.get("organiser"), 160),
+            "kind": kind if kind in _COMPETITION_KINDS else "other",
+            "mode": mode if mode in ("online", "offline", "hybrid") else None,
+            "location": _clean(item.get("location"), 160),
+            "eligibility": _clean(item.get("eligibility"), 400),
+            "disciplines": words(item.get("disciplines"), 6, _COMPETITION_DISCIPLINES) or ["any"],
+            "skills": words(item.get("skills"), 6),
+            "summary": _clean(item.get("summary"), 400),
+            "prizes": _clean(item.get("prizes"), 300),
+            "team_size": _clean(item.get("team_size"), 60),
+            "fee": _clean(item.get("fee"), 60),
+            "registration_url": url,
+            "registration_deadline": _parse_posted_date(item.get("registration_deadline")),
+            "starts_on": _parse_posted_date(item.get("starts_on")),
+            "ends_on": _parse_posted_date(item.get("ends_on")),
+        })
+    return items[:COMPETITION_ITEMS], {"searches": searches, "sources": len(seen_urls), "dropped": dropped,
+                                       "model": COMPETITION_MODEL}
+
+
+# --- exam pathways: current cycle ---------------------------------------------------
+
+EXAM_CYCLE_MODEL = TECH_RADAR_MODEL
+
+
+def check_exam_cycle(*, name: str, full_name: Optional[str], conducting_body: Optional[str],
+                     official_url: Optional[str], today: date) -> tuple[dict, dict]:
+    """This year's cycle of one exam, from the conducting body's own pages.
+
+    Returns ``(fields, meta)`` with ``cycle_label``, ``cycle_dates``,
+    ``cycle_registration``, ``cycle_url`` and ``official_url``. Links are kept
+    only when the model was shown that page or another page on the same host;
+    if the cycle's source page goes, the dates go with it - a date with no
+    official page behind it is not shown to students. Raises
+    ``ScanUnavailable`` when there is no key or the call fails.
+    """
+    if not settings.ANTHROPIC_API_KEY.strip():
+        raise ScanUnavailable("No Anthropic API key configured")
+    known = f"Its long-standing official site is {official_url}." if official_url else \
+        "Find its official site; for some exams (like GATE) it changes every year."
+    prompt = f"""Find the current or next cycle of the exam "{name}" ({full_name or name}), conducted by
+{conducting_body or "its official body"}, for students in India. Today is {today.isoformat()}. {known}
+
+Use ONLY the conducting body's official website and its official notification or information bulletin.
+Never coaching sites, news sites or blogs.
+
+Return one JSON object and nothing else:
+{{
+  "cycle_label": "e.g. 'GATE 2027'",
+  "exam_dates": "the exam date(s) as officially announced, in a few words, or null if not announced yet",
+  "registration": "the registration window as officially announced, in a few words, or null",
+  "source_url": "the official page or bulletin you took these from",
+  "official_url": "this cycle's official website"
+}}
+
+Rules:
+- Every URL must be one you actually opened or saw in a search result. Never construct or guess a URL.
+- If the dates for the next cycle are not officially announced yet, say null - do not estimate.
+- Return only the JSON object."""
+    client = _get_client().with_options(timeout=TECH_RADAR_TIMEOUT_SECONDS)
+    tools = [
+        {"type": "web_search_20260209", "name": "web_search", "max_uses": 3},
+        {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 3},
+    ]
+    messages = [{"role": "user", "content": prompt}]
+    seen_urls: set = set()
+    try:
+        for _ in range(TECH_RADAR_MAX_CONTINUATIONS + 1):
+            response = client.messages.create(model=EXAM_CYCLE_MODEL, max_tokens=3000, tools=tools, messages=messages)
+            ai_usage.record(response, "exams.cycle")
+            urls, _used = _result_urls(response.content)
+            seen_urls |= urls
+            if response.stop_reason != "pause_turn":
+                break
+            messages = messages[:1] + [{"role": "assistant", "content": response.content}]
+        else:
+            raise ScanUnavailable("Search did not finish within the allowed continuations")
+    except ScanUnavailable:
+        raise
+    except anthropic.APIError as exc:
+        raise ScanUnavailable(f"Anthropic API error: {exc}") from exc
+    except Exception as exc:  # noqa: BLE001 - reported to the caller
+        raise ScanUnavailable(str(exc)) from exc
+
+    data: dict = {}
+    for text in reversed(_text_blocks(response.content)):
+        try:
+            parsed = _extract_json(text)
+        except (ValueError, json.JSONDecodeError):
+            continue
+        if isinstance(parsed, dict):
+            data = parsed
+            break
+    if not data:
+        raise ScanUnavailable("The reply had no cycle in it")
+
+    seen_hosts = {_host(u) for u in seen_urls}
+    dropped = []
+
+    def link(value) -> Optional[str]:
+        url = _clean(value, 500)
+        if not url or not url.lower().startswith(("http://", "https://")):
+            return None
+        if url in seen_urls or _host(url) in seen_hosts:
+            return url
+        dropped.append(url)
+        return None
+
+    source = link(data.get("source_url"))
+    fields = {
+        "official_url": link(data.get("official_url")),
+        "cycle_url": source,
+        "cycle_label": _clean(data.get("cycle_label"), 80) if source else None,
+        "cycle_dates": _clean(data.get("exam_dates"), 300) if source else None,
+        "cycle_registration": _clean(data.get("registration"), 300) if source else None,
+    }
+    return fields, {"sources": sorted(seen_urls)[:20], "dropped": dropped, "model": EXAM_CYCLE_MODEL}
+
+
 # --- dashboard narration ------------------------------------------------------
 
 INSIGHT_MODEL = "claude-sonnet-5"

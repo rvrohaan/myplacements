@@ -101,6 +101,9 @@ class Target(BaseModel):
     #: employer". Kept so the Career page can say whose role it is.
     company_id: Optional[int] = None
     role_id: Optional[int] = None
+    #: An employer typed by name - for a student with no college, or one not on
+    #: the college's books. Ignored when company_id is set.
+    company: Optional[str] = Field(default=None, max_length=120)
 
 
 class CareerUpdate(BaseModel):
@@ -149,13 +152,16 @@ def update_my_career(
         seen, clean = set(), []
         for t in targets:
             role = t["role"].strip()
+            typed = None if t.get("company_id") else ((t.get("company") or "").strip() or None)
             # The same role at two employers is two targets.
-            key = (role.lower(), t.get("company_id"))
+            key = (role.lower(), t.get("company_id") or (typed or "").lower())
             if key in seen:
                 continue
             seen.add(key)
             skills = list(dict.fromkeys(s.strip() for s in t.get("skills") or [] if s.strip()))
             entry = {"role": role, "skills": skills[:12]}
+            if typed:
+                entry["company"] = typed
             if t.get("company_id"):
                 company = employer_target.own_company(db, student, t["company_id"])
                 if company is None:

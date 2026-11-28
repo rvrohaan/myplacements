@@ -228,3 +228,36 @@ def test_a_billing_error_stops_the_run_at_once(db, rit, monkeypatch):
     assert len(calls) == 1 and scan.status == "failed"
     # Nothing was read, so every company is still due next time.
     assert all(r.last_scanned_at is None for r in db.query(TechRadarCompany))
+
+
+# --- The student's news page --------------------------------------------------------
+
+
+def test_the_news_page_scopes_filters_and_marks_skills(make_client, auth, db, rit, bmsce):
+    from app.models.student_skill import StudentSkill
+    s = rit.student
+    s.career_targets = [{"company": "Zeta Labs", "role": "SDE"}]
+    db.add(StudentSkill(student_id=s.id, skill="python", label="Python", source="student"))
+    db.commit()
+    _dev(db, "Zeta Labs", title="Vector search", skills=["Python", "Rust"])
+    _dev(db, rit.company.name, title="New payments stack", skills=["Go"])
+    _dev(db, "Faraway Inc", title="Elsewhere", skills=["Go"])
+    _dev(db, "Faraway Inc", title="Wrong", hidden=True)
+    _dev(db, "Faraway Inc", title="Too old", retrieved_at=datetime.utcnow() - timedelta(days=400))
+    c, h = make_client("rit"), auth(s.user)
+    url = "/api/portal/tech-news"
+
+    r = c.get(url, headers=h).json()
+    assert r["scope"] == "targets" and r["counts"] == {"targets": 1, "college": 1, "all": 3}
+    [item] = r["items"]
+    assert item["title"] == "Vector search" and item["you_know"] == ["Python"] and item["to_learn"] == ["Rust"]
+    assert item["yours"] is True
+    assert [i["title"] for i in c.get(url, headers=h, params={"scope": "college"}).json()["items"]] == ["New payments stack"]
+    every = c.get(url, headers=h, params={"scope": "all", "skill": "go"}).json()
+    assert {i["title"] for i in every["items"]} == {"New payments stack", "Elsewhere"}
+    assert {x["name"] for x in every["skills"]} == {"Python", "Rust", "Go"}
+    assert c.get(url, headers=h, params={"scope": "all", "company": "faraway"}).json()["total"] == 1
+
+    # Another college's student doesn't get this one's college scope.
+    other = make_client("bmsce").get(url, headers=auth(bmsce.student.user)).json()
+    assert other["counts"]["college"] == 0 and other["counts"]["targets"] == 0 and other["scope"] == "all"

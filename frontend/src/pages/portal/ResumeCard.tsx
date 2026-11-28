@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { FileText, Upload, ExternalLink, CheckCircle2 } from 'lucide-react'
 import api from '@/lib/api'
 import type { Student } from '@/types'
@@ -76,6 +77,9 @@ export default function ResumeCard({
         </div>
       )}
 
+      <p className="text-xs text-gray-500 mt-3">
+        No resume yet, or want a cleaner one? <Link to="/portal/resume-builder" className="text-primary-600 hover:underline">Build it from your profile</Link>.
+      </p>
       {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
 
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={onFile} className="hidden" />

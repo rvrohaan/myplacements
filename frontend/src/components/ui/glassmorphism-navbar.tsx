@@ -33,7 +33,8 @@ export function GlassmorphismNavBar({ items, active, className }: GlassmorphismN
   }, [active])
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    // Icons only below 1100px: the landing page's eight labelled items need about that much room.
+    const handleResize = () => setIsMobile(window.innerWidth < 1100)
     handleResize()
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
@@ -42,7 +43,9 @@ export function GlassmorphismNavBar({ items, active, className }: GlassmorphismN
   return (
     <div
       className={cn(
-        'fixed bottom-0 sm:bottom-auto sm:top-0 left-1/2 -translate-x-1/2 z-50 mb-6 sm:mb-0 sm:pt-6',
+        // w-max: centred with left-1/2, the box would otherwise be capped at
+        // half the viewport and wrap its labels.
+        'fixed bottom-0 sm:bottom-auto sm:top-0 left-1/2 -translate-x-1/2 w-max z-50 mb-6 sm:mb-0 sm:pt-6',
         className,
       )}
     >
@@ -65,7 +68,8 @@ export function GlassmorphismNavBar({ items, active, className }: GlassmorphismN
                 item.action()
               }}
               className={cn(
-                'relative cursor-pointer text-sm font-semibold px-6 py-2 rounded-full transition-all duration-300',
+                'relative cursor-pointer whitespace-nowrap text-sm font-semibold py-2 rounded-full transition-all duration-300',
+                isMobile ? 'px-2 sm:px-3' : 'px-4 xl:px-5',
                 'text-blue-100/75 hover:text-white',
                 isActive && 'text-white',
               )}

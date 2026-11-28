@@ -59,6 +59,21 @@ import TalentShortlist from '@/pages/talent/TalentShortlist'
 import TalentPlan from '@/pages/talent/TalentPlan'
 import Visibility from '@/pages/portal/Visibility'
 import Employers from '@/pages/platform/Employers'
+import CompanyDirectoryAdmin from '@/pages/platform/CompanyDirectoryAdmin'
+import CompanyDirectory from '@/pages/portal/CompanyDirectory'
+import CompanyProfile from '@/pages/portal/CompanyProfile'
+import ResumeBuilder, { RoleResumePage } from '@/pages/portal/ResumeBuilder'
+import Competitions from '@/pages/portal/Competitions'
+import TechNews from '@/pages/portal/TechNews'
+import ProjectIdeas from '@/pages/portal/ProjectIdeas'
+import Coding, { CodingProblem } from '@/pages/portal/Coding'
+import Exams from '@/pages/portal/Exams'
+import Roadmap from '@/pages/portal/Roadmap'
+import Curriculum from '@/pages/curriculum/Curriculum'
+import ExamPathwaysAdmin from '@/pages/platform/ExamPathwaysAdmin'
+import LearningAdmin from '@/pages/platform/LearningAdmin'
+import Learning from '@/pages/portal/Learning'
+import CompetitionsAdmin from '@/pages/platform/CompetitionsAdmin'
 import CurriculumGaps from '@/pages/curriculum/CurriculumGaps'
 import EvidenceQueue from '@/pages/evidence/EvidenceQueue'
 import CompetencyFramework from '@/pages/competencies/CompetencyFramework'
@@ -129,8 +144,12 @@ export default function App() {
         >
           <Route index element={<StudentDashboard />} />
           <Route path="practice" element={<Practice />} />
+          <Route path="coding" element={<Coding />} />
+          <Route path="coding/:slug" element={<CodingProblem />} />
           <Route path="skills" element={<SkillReport />} />
           <Route path="resume" element={<ResumeReview />} />
+          <Route path="resume-builder" element={<ResumeBuilder />} />
+          <Route path="resume-builder/roles/:id" element={<RoleResumePage />} />
           <Route path="drives" element={<StudentDrives />} />
           <Route path="drives/:id/kit" element={<PrepKit />} />
           <Route path="career" element={<Career />} />
@@ -139,6 +158,14 @@ export default function App() {
           <Route path="progress" element={<Progress />} />
           <Route path="employers" element={<TargetEmployer />} />
           <Route path="openings" element={<Openings />} />
+          <Route path="companies" element={<CompanyDirectory />} />
+          <Route path="competitions" element={<Competitions />} />
+          <Route path="tech-news" element={<TechNews />} />
+          <Route path="learning" element={<Learning />} />
+          <Route path="projects" element={<ProjectIdeas />} />
+          <Route path="exams" element={<Exams />} />
+          <Route path="roadmap" element={<Roadmap />} />
+          <Route path="companies/:id" element={<CompanyProfile />} />
           <Route path="subscription" element={<Subscription />} />
           <Route path="visibility" element={<Visibility />} />
           <Route path="achievements" element={<Achievements />} />
@@ -167,6 +194,10 @@ export default function App() {
           <Route path="ai-usage" element={<ConsoleRoute><AIUsage /></ConsoleRoute>} />
           <Route path="plans" element={<ConsoleRoute><Plans /></ConsoleRoute>} />
           <Route path="employers" element={<ConsoleRoute><Employers /></ConsoleRoute>} />
+          <Route path="company-directory" element={<ConsoleRoute><CompanyDirectoryAdmin /></ConsoleRoute>} />
+          <Route path="competitions" element={<ConsoleRoute><CompetitionsAdmin /></ConsoleRoute>} />
+          <Route path="exam-pathways" element={<ConsoleRoute><ExamPathwaysAdmin /></ConsoleRoute>} />
+          <Route path="learning-resources" element={<ConsoleRoute><LearningAdmin /></ConsoleRoute>} />
           <Route path="dashboard" element={<CollegeRoute><Dashboard /></CollegeRoute>} />
           <Route path="companies" element={<CollegeRoute><Companies /></CollegeRoute>} />
           <Route path="companies/:id" element={<CollegeRoute><CompanyDetail /></CollegeRoute>} />
@@ -174,6 +205,7 @@ export default function App() {
           <Route path="evidence" element={<CollegeRoute><EvidenceQueue /></CollegeRoute>} />
           <Route path="competencies" element={<CollegeRoute><CompetencyFramework /></CollegeRoute>} />
           <Route path="curriculum-gaps" element={<CollegeRoute><CurriculumGaps /></CollegeRoute>} />
+          <Route path="curriculum" element={<CollegeRoute><Curriculum /></CollegeRoute>} />
           <Route path="drives" element={<CollegeRoute><Drives /></CollegeRoute>} />
           <Route path="drives/:id" element={<CollegeRoute><DriveDetail /></CollegeRoute>} />
           <Route path="offers" element={<CollegeRoute><Offers /></CollegeRoute>} />

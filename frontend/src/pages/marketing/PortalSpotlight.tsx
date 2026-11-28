@@ -1,8 +1,8 @@
 import React from 'react'
 import { ArrowRight, BadgeCheck, Check, Lock } from 'lucide-react'
 
-// Landing-page spotlight for one of the two self-serve portals
-// (students.* and recruiters.*). Text column + a static product preview,
+// Landing-page spotlight for one audience (universities, students,
+// recruiters). Text column + a static product preview,
 // mirrored left/right so the two sections alternate.
 
 export interface PortalSpotlightProps {
@@ -181,3 +181,54 @@ export function RecruiterPreview() {
     </div>
   )
 }
+
+// Illustrative numbers only, like the previews above.
+const CELL = [
+  { label: 'Students placed', value: '412', sub: 'of 560 eligible' },
+  { label: 'Companies this season', value: '87', sub: '23 new' },
+  { label: 'Drives this month', value: '14', sub: '3 this week' },
+]
+const BRANCHES = [
+  { label: 'CSE', value: 84 },
+  { label: 'ECE', value: 71 },
+  { label: 'Mechanical', value: 52 },
+]
+
+export function UniversityPreview() {
+  return (
+    <div className="relative">
+      <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-blue-500/20 to-cyan-400/10 blur-2xl" aria-hidden />
+      <div className={`relative ${card}`}>
+        <p className="text-xs uppercase tracking-wider text-gray-500">Placement cell · 2026-27 season</p>
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {CELL.map((c) => (
+            <div key={c.label} className="rounded-xl border border-white/10 bg-black/30 p-3">
+              <p className="text-2xl font-bold text-white">{c.value}</p>
+              <p className="mt-0.5 text-xs text-gray-400">{c.label}</p>
+              <p className="text-[11px] text-gray-500">{c.sub}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-xs uppercase tracking-wider text-gray-500">Placed by branch</p>
+        <div className="mt-3 space-y-3">
+          {BRANCHES.map((b) => (
+            <div key={b.label}>
+              <div className="flex justify-between text-xs text-gray-400">
+                <span>{b.label}</span>
+                <span>{b.value}%</span>
+              </div>
+              <div className="mt-1 h-1.5 rounded-full bg-white/10">
+                <div className="h-1.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" style={{ width: `${b.value}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 rounded-xl border border-white/10 bg-black/30 p-4">
+          <p className="text-xs uppercase tracking-wider text-gray-500">AI suggestion</p>
+          <p className="mt-1 text-sm text-white">38 final-year students are below the readiness bar for next week’s drives. Assign them the aptitude module.</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+

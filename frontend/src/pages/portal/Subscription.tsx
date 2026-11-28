@@ -95,7 +95,7 @@ export default function Subscription() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Subscription</h1>
         <p className="text-sm text-gray-500 mt-1 max-w-2xl">
-          The AI coaching features have a monthly allowance. Everything you need to find and apply for jobs is free on every plan.
+          The AI coaching features, and how many companies you can open in the company directory, have a monthly allowance. Everything you need to find and apply for jobs is free on every plan.
         </p>
       </div>
 

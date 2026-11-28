@@ -35,6 +35,8 @@ class PlatformSetting(Base):
     # Whether the scheduler runs the weekly TechRadar scan. Off by default for
     # the same reason.
     tech_radar_schedule_enabled = Column(Boolean, nullable=False, default=False)
+    # Whether the scheduler runs the weekly competition scan. Off by default too.
+    competition_scan_schedule_enabled = Column(Boolean, nullable=False, default=False)
 
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
