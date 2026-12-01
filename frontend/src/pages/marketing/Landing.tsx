@@ -112,7 +112,7 @@ const COLLEGE_PLANS: Plan[] = [
       'Email support',
     ],
     ctaText: 'Book a Demo',
-    ctaHref: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Starter',
+    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Starter',
   },
   {
     title: 'Professional',
@@ -128,7 +128,7 @@ const COLLEGE_PLANS: Plan[] = [
       'Priority support',
     ],
     ctaText: 'Book a Demo',
-    ctaHref: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Professional',
+    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Professional',
     isFeatured: true,
   },
   {
@@ -143,7 +143,7 @@ const COLLEGE_PLANS: Plan[] = [
       'Dedicated success manager',
     ],
     ctaText: 'Contact Sales',
-    ctaHref: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Enterprise',
+    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Enterprise',
   },
 ]
 
@@ -499,7 +499,7 @@ export default function Landing() {
         heading="Run your whole placement season from one place"
         subheading="For placement cells, deans and leadership. Each university gets its own secure portal on a MyJobCoach subdomain, with its staff, students and data kept apart from every other college."
         points={UNIVERSITY_POINTS}
-        primary={{ text: 'Book a demo', href: 'mailto:hello@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20University' }}
+        primary={{ text: 'Book a demo', href: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20University' }}
         secondary={SHOW_PRICING ? { text: 'See plans for colleges', href: '#pricing' } : undefined}
         note="Already on MyJobCoach? Use Find Portal to reach your university’s site."
         preview={<UniversityPreview />}
