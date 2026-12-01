@@ -23,12 +23,28 @@ export function isStudentHost(host?: string): boolean {
   return getSubdomain(host) === STUDENT_SUBDOMAIN
 }
 
-/** The independent-student portal's address, for links from the marketing
- *  site: student.<this site's domain>, keeping the port in development. */
-export function studentPortalUrl(path = '/signup'): string {
+/** `<sub>.<this site's domain><path>`, for links from the marketing site.
+ *  Drops a leading `www.` (the apex forwards to www, and
+ *  `rit.www.myjobcoach.in` does not exist) and keeps the port in development. */
+function siblingUrl(sub: string, path: string): string {
   const { protocol, hostname, port } = window.location
   const base = hostname.replace(/^www\./, '')
-  return `${protocol}//${STUDENT_SUBDOMAIN}.${base}${port ? `:${port}` : ''}${path}`
+  return `${protocol}//${sub}.${base}${port ? `:${port}` : ''}${path}`
+}
+
+/** The independent-student portal's address, for links from the marketing site. */
+export function studentPortalUrl(path = '/signup'): string {
+  return siblingUrl(STUDENT_SUBDOMAIN, path)
+}
+
+/** A college's own portal (rit.myjobcoach.in), for links from the marketing site. */
+export function collegePortalUrl(code: string, path = '/login'): string {
+  return siblingUrl(code, path)
+}
+
+/** The bare domain a college portal hangs off, for display (myjobcoach.in). */
+export function portalBaseDomain(): string {
+  return window.location.hostname.replace(/^www\./, '')
 }
 
 // Reserved subdomain for employers' HR (recruiters.myjobcoach.in). Mirrors
@@ -42,9 +58,7 @@ export function isRecruiterHost(host?: string): boolean {
 
 /** The recruiter portal's address, for links from the marketing site. */
 export function recruiterPortalUrl(path = '/signup'): string {
-  const { protocol, hostname, port } = window.location
-  const base = hostname.replace(/^www\./, '')
-  return `${protocol}//${RECRUITER_SUBDOMAIN}.${base}${port ? `:${port}` : ''}${path}`
+  return siblingUrl(RECRUITER_SUBDOMAIN, path)
 }
 
 /** True when the current page is the platform console (admin.*). */

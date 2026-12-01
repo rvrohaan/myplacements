@@ -2,17 +2,12 @@ import { useState } from 'react'
 import { ArrowRight, Loader2, Search } from 'lucide-react'
 import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import api from '@/lib/api'
+import { collegePortalUrl as portalUrl, portalBaseDomain } from '@/lib/tenant'
 
 interface PortalMatch {
   name: string
   code: string
   city: string | null
-}
-
-// Where a college portal lives, relative to wherever the apex is running:
-// rit.localhost:5173 in dev, rit.myjobcoach.in in production.
-function portalUrl(code: string) {
-  return `${window.location.protocol}//${code}.${window.location.host}/login`
 }
 
 export default function FindPortalModal({ onClose }: { onClose: () => void }) {
@@ -93,7 +88,7 @@ export default function FindPortalModal({ onClose }: { onClose: () => void }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-white">{c.name}</p>
                   <p className="truncate text-xs text-gray-500">
-                    {c.code}.{window.location.hostname.replace(/^www\./, '')}{c.city ? ` · ${c.city}` : ''}
+                    {c.code}.{portalBaseDomain()}{c.city ? ` · ${c.city}` : ''}
                   </p>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-blue-400" />

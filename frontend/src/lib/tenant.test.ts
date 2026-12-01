@@ -12,7 +12,15 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { ADMIN_SUBDOMAIN, getSubdomain, isAdminHost } from '@/lib/tenant'
+import {
+  ADMIN_SUBDOMAIN,
+  collegePortalUrl,
+  getSubdomain,
+  isAdminHost,
+  portalBaseDomain,
+  recruiterPortalUrl,
+  studentPortalUrl,
+} from '@/lib/tenant'
 
 describe('getSubdomain', () => {
   it.each([
@@ -86,5 +94,19 @@ describe('agreement with the backend', () => {
     ['localhost', null],
   ])('%s resolves the same on both sides', (host, expected) => {
     expect(getSubdomain(host)).toBe(expected)
+  })
+})
+
+describe('links from the marketing site', () => {
+  // The apex forwards to www, so Find Portal and the Sign in menu run on
+  // www.myjobcoach.in. A link must not keep the www: rit.www.myjobcoach.in
+  // has no DNS record or certificate.
+  it.each(['www.myjobcoach.in', 'myjobcoach.in'])('drops www on %s', async (host) => {
+    const { setHost } = await import('@/test/utils')
+    setHost(host)
+    expect(collegePortalUrl('aditya')).toBe('http://aditya.myjobcoach.in/login')
+    expect(studentPortalUrl('/login')).toBe('http://students.myjobcoach.in/login')
+    expect(recruiterPortalUrl('/login')).toBe('http://recruiters.myjobcoach.in/login')
+    expect(portalBaseDomain()).toBe('myjobcoach.in')
   })
 })
