@@ -120,6 +120,8 @@ export function scanText(scan?: JobScan | null): string {
         minute: '2-digit',
       })
     : 'recently'
-  if (scan.status === 'failed') return `Last scan failed at ${stamp}.`
-  return `Last scan ${stamp} · ${scan.found} found, ${scan.new_count} new`
+  if (scan.status === 'failed') return `Last scan failed at ${stamp}.${scan.error ? ` ${scan.error}` : ''}`
+  const base = `Last scan ${stamp} · ${scan.found} found, ${scan.new_count} new`
+  // An empty run records why it was empty (no searches, search errors, ...).
+  return scan.found === 0 && scan.error ? `${base} — ${scan.error}` : base
 }

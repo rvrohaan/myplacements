@@ -275,6 +275,17 @@ def execute_scan(db: Session, scan: JobLeadScan, limit: int = SCAN_LIMIT) -> Job
     scan.found = len(postings)
     scan.new_count = store_postings(db, scan, postings)
     scan.finished_at = datetime.utcnow()
+    if not postings:
+        # Still a successful run, but say why it was empty: "0 found" alone
+        # cannot tell a quiet day from search being switched off.
+        scan.error = empty_scan_reason(meta)[:500]
+        logger.warning(
+            "Opportunity scan found nothing: %s | searches=%s tool_errors=%s answer=%r",
+            scan.error,
+            meta.get("searches", 0),
+            meta.get("tool_errors"),
+            meta.get("answer_tail", ""),
+        )
     db.commit()
     db.refresh(scan)
     logger.info(
@@ -284,6 +295,22 @@ def execute_scan(db: Session, scan: JobLeadScan, limit: int = SCAN_LIMIT) -> Job
         meta.get("searches", 0),
     )
     return scan
+
+
+def empty_scan_reason(meta: dict) -> str:
+    """Plain-language reason a scan that worked came back with no openings."""
+    errors = meta.get("tool_errors") or []
+    searches = meta.get("searches", 0)
+    if errors:
+        codes = ", ".join(sorted(set(errors)))
+        return (f"Web search failed ({codes}). Check that web search is enabled for the "
+                "Anthropic organisation and the account has credit.")
+    if not searches:
+        return ("The AI ran no web searches. Web search may be switched off for the "
+                "Anthropic organisation.")
+    if not meta.get("answer_parsed", True):
+        return f"{searches} searches ran, but the AI's answer could not be read as a list of openings."
+    return f"{searches} searches ran; nothing posted in the last 24 hours qualified."
 
 
 def run_scan(

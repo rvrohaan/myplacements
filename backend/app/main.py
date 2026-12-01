@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 from contextlib import asynccontextmanager
@@ -9,6 +10,12 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import Base, engine
+
+# Without this, Python only prints warnings and errors, so the app's own info
+# lines ("Opportunity scan: 3 found ...") never reach the Railway logs. Uvicorn
+# keeps its own handlers; this covers the "app.*" loggers.
+logging.basicConfig(format="%(levelname)s:     %(name)s: %(message)s")
+logging.getLogger("app").setLevel(logging.INFO)
 from app.core.migrations import run_migrations
 from app.services.ai_usage import ActorMiddleware
 from app.services.entitlements import QuotaExceeded

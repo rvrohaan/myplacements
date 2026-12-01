@@ -698,6 +698,7 @@ def discover_job_leads(
 
     seen_urls: set = set()
     searches = 0
+    tool_errors: list = []
     try:
         for _ in range(JOB_SCAN_MAX_CONTINUATIONS + 1):
             response = client.messages.create(
@@ -710,6 +711,7 @@ def discover_job_leads(
             urls, used = _result_urls(response.content)
             seen_urls |= urls
             searches += used
+            tool_errors += _tool_error_codes(response.content)
             if response.stop_reason != "pause_turn":
                 break
             # Resume the paused turn by replaying it. Appending a user message
@@ -756,7 +758,45 @@ def discover_job_leads(
             }
         )
 
-    return leads[:limit], {"searches": searches, "sources": len(seen_urls), "model": JOB_SCAN_MODEL}
+    texts = _text_blocks(response.content)
+    return leads[:limit], {
+        "searches": searches,
+        "sources": len(seen_urls),
+        "model": JOB_SCAN_MODEL,
+        # Why an empty scan was empty - see job_scan.empty_scan_reason.
+        "tool_errors": tool_errors,
+        "answer_parsed": _answer_parsed(response.content),
+        "answer_tail": (texts[-1].strip()[-300:] if texts else ""),
+    }
+
+
+def _tool_error_codes(content) -> list:
+    """Error codes from web search/fetch results. A failed server tool does not
+    raise; its result block carries an error object instead of a list."""
+    codes = []
+    for block in content:
+        if getattr(block, "type", None) not in ("web_search_tool_result", "web_fetch_tool_result"):
+            continue
+        result = getattr(block, "content", None)
+        code = getattr(result, "error_code", None)
+        if code is None and isinstance(result, dict):
+            code = result.get("error_code")
+        if code:
+            codes.append(str(code))
+    return codes
+
+
+def _answer_parsed(content) -> bool:
+    """True when some text block held a JSON list of leads - even an empty one.
+    Tells "searched and found nothing" apart from "answered in prose"."""
+    for text in _text_blocks(content):
+        try:
+            data = _extract_json(text)
+        except (ValueError, json.JSONDecodeError):
+            continue
+        if isinstance(data, list) or (isinstance(data, dict) and isinstance(data.get("leads"), list)):
+            return True
+    return False
 
 
 # --- TechRadar ----------------------------------------------------------------
