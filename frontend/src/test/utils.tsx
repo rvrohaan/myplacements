@@ -30,6 +30,9 @@ export function setHost(host: string): void {
     ...window.location,
     hostname: url.hostname,
     host: url.host,
+    // Kept in step with the host: a stub with a port in `host` but none here
+    // would disagree with itself, and the cross-host links read `port`.
+    port: url.port,
     href: url.href,
     origin: url.origin,
     protocol: url.protocol,

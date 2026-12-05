@@ -23,13 +23,30 @@ export function isStudentHost(host?: string): boolean {
   return getSubdomain(host) === STUDENT_SUBDOMAIN
 }
 
-/** `<sub>.<this site's domain><path>`, for links from the marketing site.
+/** This site's domain with no subdomain on the front: myjobcoach.in in
+ *  production, localhost in development.
+ *
  *  Drops a leading `www.` (the apex forwards to www, and
- *  `rit.www.myjobcoach.in` does not exist) and keeps the port in development. */
+ *  `rit.www.myjobcoach.in` does not exist) and then the tenant or reserved
+ *  subdomain, if there is one. */
+function apexHost(): string {
+  const bare = window.location.hostname.replace(/^www\./, '')
+  const sub = getSubdomain(bare)
+  // rit.myjobcoach.in -> myjobcoach.in; rit.localhost -> localhost; apex stays.
+  return sub ? bare.slice(sub.length + 1) : bare
+}
+
+/** `<sub>.<this site's domain><path>`, for a link to another host.
+ *
+ *  Built on the apex rather than the current hostname, because these links are
+ *  no longer only on the marketing site: the sign-in pages and the policy pages
+ *  carry the same nav on every host. From students.myjobcoach.in or
+ *  aditya.myjobcoach.in, `${sub}.${hostname}` would read
+ *  students.students.myjobcoach.in, which has no DNS record or certificate.
+ *  Keeps the port in development. */
 function siblingUrl(sub: string, path: string): string {
-  const { protocol, hostname, port } = window.location
-  const base = hostname.replace(/^www\./, '')
-  return `${protocol}//${sub}.${base}${port ? `:${port}` : ''}${path}`
+  const { protocol, port } = window.location
+  return `${protocol}//${sub}.${apexHost()}${port ? `:${port}` : ''}${path}`
 }
 
 /** The independent-student portal's address, for links from the marketing site. */
@@ -42,21 +59,19 @@ export function collegePortalUrl(code: string, path = '/login'): string {
   return siblingUrl(code, path)
 }
 
-/** The bare domain a college portal hangs off, for display (myjobcoach.in). */
+/** The bare domain a college portal hangs off, for display (myjobcoach.in).
+ *  Same rule as the links themselves, so the hint under a search result reads
+ *  `aditya.myjobcoach.in` wherever Find Portal is opened from. */
 export function portalBaseDomain(): string {
-  return window.location.hostname.replace(/^www\./, '')
+  return apexHost()
 }
 
 /** The apex marketing site (myjobcoach.in<path>), from wherever we are now.
  *  A college portal and the self-serve portals are separate hosts, so a link
  *  to a landing-page section has to cross to the apex rather than stay put. */
 export function apexUrl(path = '/'): string {
-  const { protocol, hostname, port } = window.location
-  const bare = hostname.replace(/^www\./, '')
-  const sub = getSubdomain(hostname)
-  // rit.myjobcoach.in -> myjobcoach.in; rit.localhost -> localhost; apex stays.
-  const base = sub ? bare.slice(sub.length + 1) : bare
-  return `${protocol}//${base}${port ? `:${port}` : ''}${path}`
+  const { protocol, port } = window.location
+  return `${protocol}//${apexHost()}${port ? `:${port}` : ''}${path}`
 }
 
 // Reserved subdomain for employers' HR (recruiters.myjobcoach.in). Mirrors

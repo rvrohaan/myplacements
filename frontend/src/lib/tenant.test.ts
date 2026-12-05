@@ -14,6 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ADMIN_SUBDOMAIN,
+  apexUrl,
   collegePortalUrl,
   getSubdomain,
   isAdminHost,
@@ -97,16 +98,35 @@ describe('agreement with the backend', () => {
   })
 })
 
-describe('links from the marketing site', () => {
-  // The apex forwards to www, so Find Portal and the Sign in menu run on
-  // www.myjobcoach.in. A link must not keep the www: rit.www.myjobcoach.in
-  // has no DNS record or certificate.
-  it.each(['www.myjobcoach.in', 'myjobcoach.in'])('drops www on %s', async (host) => {
+describe('links between hosts', () => {
+  // Every one of these hosts carries the same nav, because the sign-in and
+  // policy pages wear the marketing shell. So the links have to be computed
+  // from the apex: on students.myjobcoach.in, prefixing the current hostname
+  // would give students.students.myjobcoach.in, which has no DNS record or
+  // certificate. The www cases matter for the same reason - the apex forwards
+  // to www, and aditya.www.myjobcoach.in does not exist either.
+  it.each([
+    'www.myjobcoach.in',
+    'myjobcoach.in',
+    'students.myjobcoach.in',
+    'recruiters.myjobcoach.in',
+    'aditya.myjobcoach.in',
+    'admin.myjobcoach.in',
+  ])('point at the apex from %s', async (host) => {
     const { setHost } = await import('@/test/utils')
     setHost(host)
     expect(collegePortalUrl('aditya')).toBe('http://aditya.myjobcoach.in/login')
-    expect(studentPortalUrl('/login')).toBe('http://students.myjobcoach.in/login')
+    expect(studentPortalUrl('/signup')).toBe('http://students.myjobcoach.in/signup')
     expect(recruiterPortalUrl('/login')).toBe('http://recruiters.myjobcoach.in/login')
+    expect(apexUrl('/#pricing')).toBe('http://myjobcoach.in/#pricing')
     expect(portalBaseDomain()).toBe('myjobcoach.in')
+  })
+
+  it('keeps the dev port, and crosses hosts in dev too', async () => {
+    const { setHost } = await import('@/test/utils')
+    setHost('aditya.localhost:5173')
+    expect(studentPortalUrl('/signup')).toBe('http://students.localhost:5173/signup')
+    expect(apexUrl('/')).toBe('http://localhost:5173/')
+    expect(portalBaseDomain()).toBe('localhost')
   })
 })
