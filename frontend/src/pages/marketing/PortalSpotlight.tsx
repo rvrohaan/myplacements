@@ -232,3 +232,63 @@ export function UniversityPreview() {
   )
 }
 
+
+// Illustrative only, like the previews above: the roles, companies and counts
+// are invented to show the shape of the student's jobs feed and tracker.
+const OPENINGS = [
+  {
+    role: 'Software Engineer Intern',
+    meta: 'Bengaluru · Internship · 6 months',
+    tag: 'Matches your branch',
+  },
+  {
+    role: 'Graduate Trainee, Analytics',
+    meta: 'Hyderabad · Full-time · 2027 batch',
+    tag: 'New today',
+  },
+  {
+    role: 'Campus drive · Frontend',
+    meta: 'On campus · 18 Dec · CSE, IT',
+    tag: 'You are eligible',
+  },
+]
+const TRACKER = [
+  { label: 'Applied', value: '9' },
+  { label: 'In process', value: '3' },
+  { label: 'Offers', value: '1' },
+]
+
+export function JobsPreview() {
+  return (
+    <div className="relative">
+      <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-cyan-400/10 to-blue-500/20 blur-2xl" aria-hidden />
+      <div className={`relative ${card}`}>
+        <div className="flex items-center justify-between">
+          <p className="text-xs uppercase tracking-wider text-gray-500">Openings for you</p>
+          <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-xs text-blue-100">B.Tech CSE · 2027</span>
+        </div>
+        <div className="mt-4 space-y-3">
+          {OPENINGS.map((o) => (
+            <div key={o.role} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-white">{o.role}</p>
+                  <p className="mt-0.5 truncate text-xs text-gray-400">{o.meta}</p>
+                </div>
+                <span className="shrink-0 rounded-md bg-sky-400/10 px-2 py-0.5 text-[11px] text-sky-300">{o.tag}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          {TRACKER.map((t) => (
+            <div key={t.label} className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
+              <p className="text-2xl font-bold text-white">{t.value}</p>
+              <p className="mt-0.5 text-xs text-gray-400">{t.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

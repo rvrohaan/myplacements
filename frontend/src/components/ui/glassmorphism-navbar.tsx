@@ -33,7 +33,7 @@ export function GlassmorphismNavBar({ items, active, className }: GlassmorphismN
   }, [active])
 
   useEffect(() => {
-    // Icons only below 1100px: the landing page's eight labelled items need about that much room.
+    // Icons only below 1100px: the landing page's nine labelled items need about that much room.
     const handleResize = () => setIsMobile(window.innerWidth < 1100)
     handleResize()
     window.addEventListener('resize', handleResize)

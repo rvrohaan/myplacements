@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
 import {
-  BarChart3,
-  Building2,
-  ChevronDown,
-  LogIn,
-  Bot,
-  GraduationCap,
   Briefcase,
+  Building2,
+  CalendarCheck,
+  ChevronDown,
+  Code2,
+  FileText,
+  GraduationCap,
   Home,
   IndianRupee,
   LayoutGrid,
-  LineChart,
   ListChecks,
+  LogIn,
+  Bot,
   MessagesSquare,
   Rocket,
-  Search,
   Sparkles,
+  Target,
+  Trophy,
+  UserPlus,
 } from 'lucide-react'
 import Hero from '@/components/ui/animated-shader-hero'
 import { GlassmorphismNavBar } from '@/components/ui/glassmorphism-navbar'
@@ -23,7 +26,13 @@ import { BentoFeatures, type BentoFeature } from '@/components/ui/bento-features
 import { HowItWorks, type HowItWorksStep } from '@/components/ui/how-it-works'
 import PricingTable, { type Plan, type PlanGroup } from '@/components/ui/modern-pricing-table'
 import FindPortalModal from '@/pages/marketing/FindPortalModal'
-import { PortalSpotlight, RecruiterPreview, StudentPreview, UniversityPreview } from '@/pages/marketing/PortalSpotlight'
+import {
+  PortalSpotlight,
+  JobsPreview,
+  RecruiterPreview,
+  StudentPreview,
+  UniversityPreview,
+} from '@/pages/marketing/PortalSpotlight'
 import { recruiterPortalUrl, studentPortalUrl } from '@/lib/tenant'
 import {
   DropdownMenu,
@@ -33,119 +42,82 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 // Public marketing home page, served on the apex domain (myjobcoach.in).
-// Colleges live on their own subdomains; this page just sells the product.
+// It sells the student product: a student can sign up on their own and use the
+// AI tools without their college being on MyJobCoach. Colleges and recruiters
+// get their own sections lower down, and colleges live on their own subdomains.
 
-// Bento rhythm: wide, square / square, wide.
+// Bento rhythm: wide + square, square + wide, wide + square — three full rows.
 const FEATURES: BentoFeature[] = [
   {
     icon: Bot,
-    title: 'AI Auto-Allocation',
-    text: 'AI matches every company to the right placement officer — region, sector, relationship history, workload and priority all considered. You preview, review, then apply.',
+    title: 'AI mock interviews',
+    text: 'HR, technical and behavioural rounds on demand, generated for your branch and the role you are chasing. Answer out loud and get marked on content and delivery — group discussions included.',
     wide: true,
   },
   {
-    icon: GraduationCap,
-    title: 'Student Portal',
-    text: 'AI mock interviews, resume reviews, skill reports and drive applications — one login for every student.',
+    icon: FileText,
+    title: 'Resume review & builder',
+    text: 'AI reads your resume the way a recruiter would, says what is weak, then builds a role-specific version you can download as a PDF.',
   },
   {
-    icon: MessagesSquare,
-    title: 'Communication Tracking',
-    text: 'Every recruiter call, mail and visit logged against the company, with follow-ups that never slip.',
+    icon: Target,
+    title: 'Skill-gap reports',
+    text: 'Name a target role or company and see exactly which skills you are missing — and which one to learn first.',
   },
   {
-    icon: LineChart,
-    title: 'Placement Analytics',
-    text: 'Live dashboards for drives, offers and branch-wise outcomes — with reports ready for NAAC and NIRF submissions the day they are due.',
+    icon: CalendarCheck,
+    title: '30-day plan and a daily coach',
+    text: 'A prep plan built around your weakest areas, with one clear task for today. Tick it off and watch your readiness score move.',
     wide: true,
+  },
+  {
+    icon: Briefcase,
+    title: 'Openings, drives and competitions',
+    text: 'Jobs and internships discovered from across the web, hackathons and contests worth entering, your college drives if it is on MyJobCoach — and an application tracker that tells you what to chase.',
+    wide: true,
+  },
+  {
+    icon: Code2,
+    title: 'Coding practice',
+    text: 'Solve and run problems in the browser with nothing to install, and a hint when you stall.',
   },
 ]
 
 const STEPS: HowItWorksStep[] = [
   {
     icon: <Rocket className="h-6 w-6" strokeWidth={1.5} />,
-    title: 'Onboard your college',
-    description: 'Get your own portal on a dedicated subdomain and bring your data over in minutes.',
+    title: 'Sign up in two minutes',
+    description: 'A free account of your own. Your college does not have to be on MyJobCoach.',
     benefits: [
-      'yourcollege.myjobcoach.in from day one',
-      'Excel import for students and companies',
-      'Role-based access for the whole placement team',
+      'Free to start, no invite needed',
+      'Tell us your branch, year and target role',
+      'Your role readiness score the same day',
     ],
   },
   {
     icon: <Bot className="h-6 w-6" strokeWidth={1.5} />,
-    title: 'Run drives with AI',
-    description: 'Let AI allocate officers to companies and keep every drive and follow-up on track.',
+    title: 'Practise with AI every day',
+    description: 'One clear task a day, and the AI tools to finish it in an evening.',
     benefits: [
-      'AI officer-to-company allocation',
-      'Drive rounds and offer tracking',
-      'Communication log with follow-up alerts',
+      'Mock interviews, GD and coding practice',
+      'Resume review and skill-gap reports',
+      'Prep kits for the companies you are applying to',
     ],
   },
   {
-    icon: <BarChart3 className="h-6 w-6" strokeWidth={1.5} />,
-    title: 'Place students and prove it',
-    description: 'Students prepare in their own portal while you watch outcomes move in real time.',
+    icon: <Trophy className="h-6 w-6" strokeWidth={1.5} />,
+    title: 'Apply, and get found',
+    description: 'Openings matched to you, applications tracked, and recruiters searching by skill.',
     benefits: [
-      'AI mock interviews and resume review',
-      'Live branch-wise analytics',
-      'NAAC/NIRF-ready reports',
+      'Jobs, internships and eligible drives in one feed',
+      'Every application tracked in one place',
+      'Opt in and companies can discover you',
     ],
   },
 ]
 
 // Set to false to hide the pricing section (and its nav item) again.
 const SHOW_PRICING = true
-
-// College pricing, confirmed 2026-11-14. Nothing charges these (colleges are
-// billed by agreement, not online checkout).
-const COLLEGE_PLANS: Plan[] = [
-  {
-    title: 'Starter',
-    price: { monthly: 4999, yearly: 47990 },
-    description: 'For smaller colleges getting their placement cell organised',
-    features: [
-      'Up to 1,000 students',
-      'Company database & drive management',
-      'Student portal with AI practice',
-      'Excel import for students & companies',
-      'Email support',
-    ],
-    ctaText: 'Book a Demo',
-    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Starter',
-  },
-  {
-    title: 'Professional',
-    price: { monthly: 9999, yearly: 95990 },
-    description: 'For established placement cells that want AI doing the legwork',
-    features: [
-      'Up to 5,000 students',
-      'Everything in Starter',
-      'AI officer auto-allocation',
-      'Communication tracking & follow-up alerts',
-      'Training monitoring',
-      'Analytics with NAAC/NIRF-ready reports',
-      'Priority support',
-    ],
-    ctaText: 'Book a Demo',
-    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Professional',
-    isFeatured: true,
-  },
-  {
-    title: 'Enterprise',
-    price: { monthly: 19999, yearly: 191990 },
-    description: 'For universities and college groups running multiple campuses',
-    features: [
-      'Unlimited students',
-      'Everything in Professional',
-      'Multi-college console',
-      'Custom onboarding & data migration',
-      'Dedicated success manager',
-    ],
-    ctaText: 'Contact Sales',
-    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Enterprise',
-  },
-]
 
 // Student plans. Prices and allowances MUST match backend
 // app/services/entitlements.py (PRICES_INR, FEATURES, ALWAYS_FREE) — checkout
@@ -205,6 +177,56 @@ const STUDENT_PLANS: Plan[] = [
   },
 ]
 
+// College pricing, confirmed 2026-11-14. Nothing charges these (colleges are
+// billed by agreement, not online checkout).
+const COLLEGE_PLANS: Plan[] = [
+  {
+    title: 'Starter',
+    price: { monthly: 4999, yearly: 47990 },
+    description: 'For smaller colleges getting their placement cell organised',
+    features: [
+      'Up to 1,000 students',
+      'Company database & drive management',
+      'Student portal with AI practice',
+      'Excel import for students & companies',
+      'Email support',
+    ],
+    ctaText: 'Book a Demo',
+    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Starter',
+  },
+  {
+    title: 'Professional',
+    price: { monthly: 9999, yearly: 95990 },
+    description: 'For established placement cells that want AI doing the legwork',
+    features: [
+      'Up to 5,000 students',
+      'Everything in Starter',
+      'AI officer auto-allocation',
+      'Communication tracking & follow-up alerts',
+      'Training monitoring',
+      'Analytics with NAAC/NIRF-ready reports',
+      'Priority support',
+    ],
+    ctaText: 'Book a Demo',
+    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20Professional',
+    isFeatured: true,
+  },
+  {
+    title: 'Enterprise',
+    price: { monthly: 19999, yearly: 191990 },
+    description: 'For universities and college groups running multiple campuses',
+    features: [
+      'Unlimited students',
+      'Everything in Professional',
+      'Multi-college console',
+      'Custom onboarding & data migration',
+      'Dedicated success manager',
+    ],
+    ctaText: 'Contact Sales',
+    ctaHref: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Enterprise',
+  },
+]
+
 // Recruiter (company) plans. MUST match backend app/services/talent.py
 // (PRICES_INR, PROFILE_VIEWS). Confirmed 2026-11-14.
 const RECRUITER_PLANS: Plan[] = [
@@ -247,7 +269,14 @@ const RECRUITER_PLANS: Plan[] = [
   },
 ]
 
+// Students first: they are who this page is for.
 const PRICING_GROUPS: PlanGroup[] = [
+  {
+    key: 'students',
+    label: 'Students',
+    note: 'Sign up on your own. The free plan never expires, and allowances reset every month.',
+    plans: STUDENT_PLANS,
+  },
   {
     key: 'colleges',
     label: 'Colleges',
@@ -255,16 +284,64 @@ const PRICING_GROUPS: PlanGroup[] = [
     plans: COLLEGE_PLANS,
   },
   {
-    key: 'students',
-    label: 'Students',
-    note: 'For students signing up on their own. Allowances reset every month.',
-    plans: STUDENT_PLANS,
-  },
-  {
     key: 'recruiters',
     label: 'Recruiters',
     note: 'Per company, metered by new student profiles opened each month.',
     plans: RECRUITER_PLANS,
+  },
+]
+
+const PRACTICE_POINTS = [
+  {
+    title: 'Mock interviews on demand',
+    text: 'HR, technical and behavioural sets built for your branch and target role. Answer out loud and the AI scores content and delivery.',
+  },
+  {
+    title: 'Answer-by-answer feedback',
+    text: 'Give one answer and get it marked on structure, evidence and clarity — with a stronger version to learn from.',
+  },
+  {
+    title: 'Group discussions, evaluated',
+    text: 'Practise GD topics and get judged on what panels actually watch for.',
+  },
+  {
+    title: 'Coding practice in the browser',
+    text: 'Run and test your solution with nothing to install, and a hint when you are stuck.',
+  },
+  {
+    title: 'Role readiness score',
+    text: 'One score across technical, aptitude, communication, resume, projects and interview skill. What you have not been assessed on stays unassessed, never guessed.',
+  },
+  {
+    title: 'Prep kits per company',
+    text: 'Before a specific drive, see the rounds, the topics and the questions worth rehearsing.',
+  },
+]
+
+const GET_HIRED_POINTS = [
+  {
+    title: 'Jobs and internships, found for you',
+    text: 'Openings discovered from across the web and matched to your branch, year and target role.',
+  },
+  {
+    title: 'Your college drives too',
+    text: 'If your college is on MyJobCoach, every drive you are eligible for shows up here and you apply in a click.',
+  },
+  {
+    title: 'Application tracker',
+    text: 'Everything you applied to in one list — and a recovery plan when a rejection lands.',
+  },
+  {
+    title: 'Placement passport',
+    text: 'A shareable profile where every skill and achievement is labelled verified, college-confirmed or self-reported.',
+  },
+  {
+    title: 'Get found by recruiters',
+    text: 'Opt in and approved companies can discover you by your skills. Opt out any time and access is revoked.',
+  },
+  {
+    title: 'Know the company first',
+    text: 'Company profiles, careers pages and what is moving in your field, so you walk in knowing more than the job description.',
   },
 ]
 
@@ -292,33 +369,6 @@ const UNIVERSITY_POINTS = [
   {
     title: 'Reports for leadership',
     text: 'Daily officer updates, a digest for the head of placements and placement reports ready to share.',
-  },
-]
-
-const STUDENT_POINTS = [
-  {
-    title: 'Role readiness score',
-    text: 'See how ready you are for your target role across technical, aptitude, communication, resume, projects and interview skills.',
-  },
-  {
-    title: '30-day plan & daily coach',
-    text: 'A personal prep plan with one clear task for today, built around your weakest areas.',
-  },
-  {
-    title: 'AI mock interviews & GD',
-    text: 'HR, technical and behavioural rounds — answer out loud and get feedback on content and delivery. Practise group discussions too.',
-  },
-  {
-    title: 'Resume review & skill gaps',
-    text: 'AI feedback on your resume and a report on the skills your target companies expect.',
-  },
-  {
-    title: 'Placement passport',
-    text: 'A shareable profile where every skill and achievement is labelled verified, college-confirmed or self-reported.',
-  },
-  {
-    title: 'Get found by recruiters',
-    text: 'Opt in and verified companies can discover you by your skills. Opt out any time and access is revoked.',
   },
 ]
 
@@ -352,12 +402,13 @@ const RECRUITER_POINTS = [
 // Section id -> nav item name, in page order.
 const SECTION_NAV: Array<[string, string]> = [
   ['hero', 'Home'],
-  ['features', 'Features'],
-  ['for-universities', 'For Universities'],
-  ['for-students', 'For Students'],
-  ['for-recruiters', 'For Recruiters'],
+  ['ai-tools', 'AI Tools'],
+  ['practice', 'Practice'],
+  ['get-hired', 'Get Hired'],
   ['how-it-works', 'How It Works'],
   ...(SHOW_PRICING ? ([['pricing', 'Pricing']] as Array<[string, string]>) : []),
+  ['for-colleges', 'Colleges'],
+  ['for-recruiters', 'Recruiters'],
 ]
 
 export default function Landing() {
@@ -424,6 +475,18 @@ export default function Landing() {
                 </span>
               </a>
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => setFinderOpen(true)}
+              className="cursor-pointer rounded-lg px-3 py-2.5 focus:bg-white/10 focus:text-white"
+            >
+              <span className="flex items-start gap-3">
+                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
+                <span>
+                  <span className="block text-sm font-medium">College students &amp; staff</span>
+                  <span className="block text-xs text-gray-400">Find your college's portal</span>
+                </span>
+              </span>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2.5 focus:bg-white/10 focus:text-white">
               <a href={recruiterPortalUrl('/login')} className="flex items-start gap-3">
                 <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
@@ -432,18 +495,6 @@ export default function Landing() {
                   <span className="block text-xs text-gray-400">Hiring teams and HR</span>
                 </span>
               </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => setFinderOpen(true)}
-              className="cursor-pointer rounded-lg px-3 py-2.5 focus:bg-white/10 focus:text-white"
-            >
-              <span className="flex items-start gap-3">
-                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
-                <span>
-                  <span className="block text-sm font-medium">College staff &amp; students</span>
-                  <span className="block text-xs text-gray-400">Find your college's portal</span>
-                </span>
-              </span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -457,15 +508,22 @@ export default function Landing() {
             icon: Home,
             action: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
           },
-          { name: 'Features', icon: LayoutGrid, action: scrollTo('features') },
-          { name: 'For Universities', icon: Building2, action: scrollTo('for-universities') },
-          { name: 'For Students', icon: GraduationCap, action: scrollTo('for-students') },
-          { name: 'For Recruiters', icon: Briefcase, action: scrollTo('for-recruiters') },
+          { name: 'AI Tools', icon: LayoutGrid, action: scrollTo('ai-tools') },
+          { name: 'Practice', icon: MessagesSquare, action: scrollTo('practice') },
+          { name: 'Get Hired', icon: Briefcase, action: scrollTo('get-hired') },
           { name: 'How It Works', icon: ListChecks, action: scrollTo('how-it-works') },
           ...(SHOW_PRICING
             ? [{ name: 'Pricing', icon: IndianRupee, action: scrollTo('pricing') }]
             : []),
-          { name: 'Find Portal', icon: Search, action: () => setFinderOpen(true) },
+          { name: 'Colleges', icon: Building2, action: scrollTo('for-colleges') },
+          { name: 'Recruiters', icon: GraduationCap, action: scrollTo('for-recruiters') },
+          {
+            name: 'Register now',
+            icon: UserPlus,
+            action: () => {
+              window.location.href = studentPortalUrl('/signup')
+            },
+          },
         ]}
       />
 
@@ -473,48 +531,33 @@ export default function Landing() {
       <Hero
         trustBadge={{
           icon: <Sparkles className="h-4 w-4" />,
-          text: 'AI-powered placement management for colleges',
+          text: 'Your free AI career coach — for students',
         }}
-        headline={{ line1: 'Campus Placements,', line2: 'Reimagined with AI' }}
-        subtitle="One platform for placement cells to manage companies, drives, students and training — with AI that allocates officers, reviews resumes and coaches students for interviews."
+        headline={{ line1: 'Get Job-Ready,', line2: 'With AI In Your Corner' }}
+        subtitle="Practise interviews with AI, fix your resume, close your skill gaps and find the openings worth applying to. Everything between your last class and your first offer letter, in one place."
         buttons={{
-          primary: { text: 'Find Your Portal', onClick: () => setFinderOpen(true) },
-          secondary: { text: 'Students: start free', onClick: () => { window.location.href = studentPortalUrl('/signup') } },
+          primary: { text: 'Start free', onClick: () => { window.location.href = studentPortalUrl('/signup') } },
+          secondary: { text: 'See the AI tools', onClick: () => document.getElementById('ai-tools')?.scrollIntoView({ behavior: 'smooth' }) },
         }}
       />
       </section>
 
       <BentoFeatures
-        id="features"
-        badge="Platform"
-        heading="Everything your placement cell runs on"
-        subheading="Built for placement officers, heads and students — each college on its own secure subdomain."
+        id="ai-tools"
+        badge="AI Tools"
+        heading="The AI toolkit between you and your offer letter"
+        subheading="Practice, feedback and openings in one place. Free to start, and nothing here needs your college's permission."
         features={FEATURES}
       />
 
       <PortalSpotlight
-        id="for-universities"
-        badge="For Universities"
-        icon={Building2}
-        heading="Run your whole placement season from one place"
-        subheading="For placement cells, deans and leadership. Each university gets its own secure portal on a MyJobCoach subdomain, with its staff, students and data kept apart from every other college."
-        points={UNIVERSITY_POINTS}
-        primary={{ text: 'Book a demo', href: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20University' }}
-        secondary={SHOW_PRICING ? { text: 'See plans for colleges', href: '#pricing' } : undefined}
-        note="Already on MyJobCoach? Use Find Portal to reach your university’s site."
-        preview={<UniversityPreview />}
-        reverse
-        className="bg-gray-950"
-      />
-
-      <PortalSpotlight
-        id="for-students"
-        badge="Student Portal"
-        icon={GraduationCap}
-        heading="Your personal placement coach"
-        subheading="Learn, prepare and get placed. Use it through your college's MyJobCoach portal — or, if your college isn't on MyJobCoach yet, sign up on your own for free."
-        points={STUDENT_POINTS}
-        primary={{ text: 'Sign up free', href: studentPortalUrl('/signup') }}
+        id="practice"
+        badge="AI Practice"
+        icon={MessagesSquare}
+        heading="Practise the interview before the interview"
+        subheading="Most students get one shot at a company and no feedback when it goes wrong. Here you get as many rounds as you need, each one marked, so the real interview is not the first time you have answered the question."
+        points={PRACTICE_POINTS}
+        primary={{ text: 'Start practising free', href: studentPortalUrl('/signup') }}
         secondary={{ text: 'Student sign in', href: studentPortalUrl('/login') }}
         note="Already have a login from your college? Use Find Portal to reach your college's site."
         preview={<StudentPreview />}
@@ -522,8 +565,53 @@ export default function Landing() {
       />
 
       <PortalSpotlight
+        id="get-hired"
+        badge="Get Hired"
+        icon={Briefcase}
+        heading="Find the openings, then get found"
+        subheading="Preparation only pays off if it reaches a recruiter. MyJobCoach brings the openings to you, keeps every application in one place, and lets approved companies search for you by skill."
+        points={GET_HIRED_POINTS}
+        primary={{ text: 'Create your free account', href: studentPortalUrl('/signup') }}
+        secondary={SHOW_PRICING ? { text: 'See student plans', href: '#pricing' } : undefined}
+        preview={<JobsPreview />}
+        reverse
+        className="bg-gray-950"
+      />
+
+      <HowItWorks
+        id="how-it-works"
+        className="bg-black"
+        heading="From sign-up to offer letter"
+        subheading="Three steps, one place, and the free plan is enough to get going today."
+        steps={STEPS}
+      />
+
+      {SHOW_PRICING && (
+        <PricingTable
+          id="pricing"
+          heading="Start free, upgrade when placement season does"
+          subheading="Student plans are priced for students. Colleges and recruiters have their own."
+          groups={PRICING_GROUPS}
+        />
+      )}
+
+      <PortalSpotlight
+        id="for-colleges"
+        badge="For Colleges"
+        icon={Building2}
+        heading="Running a placement cell? There is a portal for that."
+        subheading="Colleges get their own secure site on a MyJobCoach subdomain, with their staff, students and data kept apart from every other college — and every student on it gets the AI tools above."
+        points={UNIVERSITY_POINTS}
+        primary={{ text: 'Book a demo', href: 'mailto:help@myjobcoach.in?subject=MyJobCoach%20Demo%20-%20College' }}
+        secondary={SHOW_PRICING ? { text: 'See plans for colleges', href: '#pricing' } : undefined}
+        note="Already on MyJobCoach? Use Find Portal to reach your college’s site."
+        preview={<UniversityPreview />}
+        className="bg-black"
+      />
+
+      <PortalSpotlight
         id="for-recruiters"
-        badge="Recruiter Portal"
+        badge="For Recruiters"
         icon={Briefcase}
         heading="Hire students by what they can do"
         subheading="Search opted-in students from colleges across the country by skill, see which skills are proven, and shortlist the right candidates — no campus visit needed."
@@ -536,36 +624,19 @@ export default function Landing() {
         className="bg-gray-950"
       />
 
-      <HowItWorks
-        id="how-it-works"
-        className="bg-black"
-        heading="Up and running in three steps"
-        subheading="From onboarding to placement reports — the whole cycle lives in one place."
-        steps={STEPS}
-      />
-
-      {SHOW_PRICING && (
-        <PricingTable
-          id="pricing"
-          heading="Simple, transparent pricing"
-          subheading="Plans for placement cells, for students preparing on their own, and for companies hiring by skill."
-          groups={PRICING_GROUPS}
-        />
-      )}
-
-      <footer className="border-t border-white/10 bg-gray-950 py-10">
+      <footer className="border-t border-white/10 bg-black py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
           <span>© {new Date().getFullYear()} MyJobCoach. All rights reserved.</span>
           <div className="flex items-center gap-5">
             <a href={studentPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
-              Students: sign up free →
-            </a>
-            <a href={recruiterPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
-              Recruiters: hire here →
+              Students: start free →
             </a>
             <button onClick={() => setFinderOpen(true)} className="text-blue-400 hover:text-blue-300">
               Find your college portal →
             </button>
+            <a href={recruiterPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
+              Recruiters: hire here →
+            </a>
           </div>
         </div>
       </footer>
