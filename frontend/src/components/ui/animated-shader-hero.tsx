@@ -35,8 +35,14 @@ const useShaderBackground = () => {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const gl = canvas.getContext('webgl2')
-    // No WebGL2 (old browser / disabled GPU): leave the static black backdrop.
+    // No WebGL2 (old browser, disabled GPU, jsdom): leave the static black
+    // backdrop. jsdom throws rather than returning null, hence the try.
+    let gl: WebGL2RenderingContext | null = null
+    try {
+      gl = canvas.getContext('webgl2')
+    } catch {
+      return
+    }
     if (!gl) return
 
     let animationFrame = 0
@@ -190,6 +196,20 @@ void main(){gl_Position=position;}`
   }, [])
 
   return canvasRef
+}
+
+/** Just the animated backdrop, for pages that want the hero's look without
+ *  the hero: the sign-in screens and the signed-out policy pages. */
+export function ShaderBackground() {
+  const canvasRef = useShaderBackground()
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 h-full w-full touch-none"
+      style={{ background: 'black' }}
+      aria-hidden
+    />
+  )
 }
 
 const Hero: React.FC<HeroProps> = ({ trustBadge, headline, subtitle, buttons, className = '' }) => {

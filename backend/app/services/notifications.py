@@ -42,8 +42,12 @@ def is_deliverable(address: str | None) -> bool:
     return not address.lower().endswith(_UNDELIVERABLE_DOMAIN)
 
 
-def send_email(to: str, subject: str, html: str, text: str) -> str:
-    """Deliver one message. Returns SENT, FAILED or SKIPPED."""
+def send_email(to: str, subject: str, html: str, text: str, reply_to: str | None = None) -> str:
+    """Deliver one message. Returns SENT, FAILED or SKIPPED.
+
+    ``reply_to`` overrides settings.MAIL_REPLY_TO for this message - the
+    contact form points replies at whoever wrote in.
+    """
     if not email_enabled():
         logger.warning("RESEND_API_KEY not set - email to %s not sent", to)
         return SKIPPED
@@ -70,9 +74,9 @@ def send_email(to: str, subject: str, html: str, text: str) -> str:
             "html": html,
             "text": text,
         }
-        reply_to = settings.MAIL_REPLY_TO.strip()
-        if reply_to:
-            payload["reply_to"] = reply_to
+        replies = (reply_to or settings.MAIL_REPLY_TO).strip()
+        if replies:
+            payload["reply_to"] = replies
         resend.Emails.send(payload)
         return SENT
     except Exception as exc:  # vendor/network trouble must not break the request

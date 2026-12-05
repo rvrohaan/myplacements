@@ -4,9 +4,25 @@ import { BrainCircuit, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import api from '@/lib/api'
 import { getSubdomain, isAdminHost } from '@/lib/tenant'
-import { Field, inputClass, useFieldErrors } from '@/components/ui/field'
+import { Field, useFieldErrors } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
+import MarketingShell from '@/pages/marketing/MarketingShell'
 import { email as emailRule, required, type Rules } from '@/lib/validation'
 import type { CollegeBranding } from '@/types'
+import TermsNotice from '@/components/TermsNotice'
+
+// The dark twin of `inputClass` from components/ui/field. Kept local: that one
+// dresses the whole light staff app, and this card is the only place a control
+// sits on the marketing backdrop. The invalid state stays red and obvious.
+function darkInput(hasError?: boolean, extra?: string) {
+  return cn(
+    'w-full rounded-lg border px-4 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2',
+    hasError
+      ? 'border-red-400/50 bg-red-500/10 text-red-100 placeholder:text-red-300/50 focus:border-red-400 focus:ring-red-400/60'
+      : 'border-white/15 bg-white/5 text-white placeholder:text-gray-500 focus:border-sky-400/50 focus:ring-sky-400/60',
+    extra,
+  )
+}
 
 type Credentials = { email: string; rollNumber: string; password: string }
 
@@ -81,11 +97,12 @@ export default function Login() {
   const showStudentToggle = hasSubdomain && !adminHost
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-900 to-primary-700 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+    <MarketingShell>
+      <div className="flex flex-1 items-center justify-center">
+        <div className="auth-dark w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.06] p-8 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center gap-3 mb-8">
           {adminHost ? (
-            <div className="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center">
               <ShieldCheck className="w-6 h-6 text-white" />
             </div>
           ) : college?.logo_url ? (
@@ -95,15 +112,15 @@ export default function Login() {
               className="w-10 h-10 rounded-xl object-contain bg-white"
             />
           ) : (
-            <div className="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
               <BrainCircuit className="w-6 h-6 text-white" />
             </div>
           )}
           <div>
-            <h1 className="text-xl font-bold text-gray-900">
+            <h1 className="text-xl font-bold text-white">
               {adminHost ? 'MyJobCoach' : college?.name ?? 'MyJobCoach'}
             </h1>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-400">
               {adminHost
                 ? 'Platform Console'
                 : college
@@ -113,13 +130,13 @@ export default function Login() {
           </div>
         </div>
 
-        <h2 className="text-2xl font-semibold text-gray-800 mb-1">Welcome back</h2>
-        <p className="text-sm text-gray-500 mb-6">
+        <h2 className="text-2xl font-semibold text-white mb-1">Welcome back</h2>
+        <p className="text-sm text-gray-400 mb-6">
           {adminHost ? 'Sign in to the platform console' : 'Sign in to your account'}
         </p>
 
         {showStudentToggle && (
-          <div className="flex p-1 mb-6 bg-gray-100 rounded-lg text-sm font-medium">
+          <div className="flex p-1 mb-6 bg-white/5 border border-white/10 rounded-lg text-sm font-medium">
             {(['staff', 'student'] as const).map((m) => (
               <button
                 key={m}
@@ -132,7 +149,7 @@ export default function Login() {
                 }}
                 className={
                   'flex-1 py-1.5 rounded-md capitalize transition-colors ' +
-                  (mode === m ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700')
+                  (mode === m ? 'bg-white/15 text-white shadow' : 'text-gray-400 hover:text-gray-200')
                 }
               >
                 {m}
@@ -142,16 +159,16 @@ export default function Login() {
         )}
 
         {tenantError && !adminHost && (
-          <div className="mb-4 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
+          <div className="mb-4 px-4 py-3 bg-amber-400/10 border border-amber-300/30 rounded-lg text-amber-200 text-sm">
             This college portal could not be found. Check the address — it should look like{' '}
-            <span className="font-medium">yourcollege.myjobcoach.in</span>.
+            <span className="font-medium text-white">yourcollege.myjobcoach.in</span>.
           </div>
         )}
 
         {error && (
           <div
             role="alert"
-            className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm"
+            className="mb-4 px-4 py-3 bg-red-500/10 border border-red-400/30 rounded-lg text-red-200 text-sm"
           >
             {error}
           </div>
@@ -172,7 +189,7 @@ export default function Login() {
                     clearError('rollNumber')
                     setRollNumber(e.target.value)
                   }}
-                  className={inputClass(!!errors.rollNumber)}
+                  className={darkInput(!!errors.rollNumber)}
                   placeholder="e.g. CS21001"
                 />
               )}
@@ -189,7 +206,7 @@ export default function Login() {
                     clearError('email')
                     setEmail(e.target.value)
                   }}
-                  className={inputClass(!!errors.email)}
+                  className={darkInput(!!errors.email)}
                   placeholder="you@college.edu"
                 />
               )}
@@ -207,7 +224,7 @@ export default function Login() {
                     clearError('password')
                     setPassword(e.target.value)
                   }}
-                  className={inputClass(!!errors.password, 'pr-12')}
+                  className={darkInput(!!errors.password, 'pr-12')}
                   placeholder="••••••••"
                 />
                 <button
@@ -215,7 +232,7 @@ export default function Login() {
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   aria-pressed={showPassword}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-gray-400 hover:text-gray-600 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 text-gray-400 hover:text-white rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -225,16 +242,18 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[44px] bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60 shadow-sm shadow-primary-600/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+            className="w-full min-h-[44px] bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-400 hover:to-cyan-400 text-white font-medium py-2.5 rounded-lg text-sm transition disabled:opacity-60 shadow-lg shadow-blue-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
+          <TermsNotice className="pt-1" />
         </form>
 
-        <p className="text-xs text-center text-gray-400 mt-6">
-          Contact your placement admin to get account access.
-        </p>
+          <p className="text-xs text-center text-gray-400 mt-6">
+            Contact your placement admin to get account access.
+          </p>
+        </div>
       </div>
-    </div>
+    </MarketingShell>
   )
 }

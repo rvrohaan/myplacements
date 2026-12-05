@@ -31,7 +31,9 @@ import { useAuthStore } from '@/store/authStore'
 import { useDriveAlerts } from '@/store/driveAlerts'
 import { SideNav, type SideNavItem } from '@/components/ui/sidebar'
 
-const NAV: SideNavItem[] = [
+/** Also used by the policy pages, which wear this sidebar when a student is
+ *  signed in. */
+export const NAV: SideNavItem[] = [
   { to: '/portal', label: 'Home', icon: LayoutDashboard, end: true },
   { to: '/portal/roadmap', label: 'Roadmap', icon: MapIcon },
   { to: '/portal/plan', label: 'My Plan', icon: CalendarCheck },

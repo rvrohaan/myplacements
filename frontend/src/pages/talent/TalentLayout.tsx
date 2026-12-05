@@ -7,7 +7,8 @@ import { SideNav, type SideNavItem } from '@/components/ui/sidebar'
 import type { EmployerAccount } from '@/types'
 import { apiError, ErrorNote } from '@/pages/portal/coach-ui'
 
-const NAV: SideNavItem[] = [
+/** Also used by the policy pages when a recruiter is signed in. */
+export const NAV: SideNavItem[] = [
   { to: '/talent', label: 'Find students', icon: Search, end: true },
   { to: '/talent/shortlist', label: 'Shortlist', icon: Star },
   { to: '/talent/plan', label: 'Plan', icon: Gem },

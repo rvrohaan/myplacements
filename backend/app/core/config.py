@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # Where replies land. The From address is a no-reply, but people do reply
     # to invites, so point them at a mailbox somebody actually reads.
     MAIL_REPLY_TO: str = ""
+    # Mailbox the public contact form delivers to. Fixed here, never taken
+    # from the request - the endpoint is open to anyone.
+    SUPPORT_EMAIL: str = "help@myjobcoach.in"
 
     # --- Password-setup links -----------------------------------------------
     # How long a link stays valid. Students get a longer window because logins

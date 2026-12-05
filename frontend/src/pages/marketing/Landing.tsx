@@ -3,22 +3,14 @@ import {
   Briefcase,
   Building2,
   CalendarCheck,
-  ChevronDown,
   Code2,
   FileText,
-  GraduationCap,
-  Home,
-  IndianRupee,
-  LayoutGrid,
-  ListChecks,
-  LogIn,
   Bot,
   MessagesSquare,
   Rocket,
   Sparkles,
   Target,
   Trophy,
-  UserPlus,
 } from 'lucide-react'
 import Hero from '@/components/ui/animated-shader-hero'
 import { GlassmorphismNavBar } from '@/components/ui/glassmorphism-navbar'
@@ -33,13 +25,11 @@ import {
   StudentPreview,
   UniversityPreview,
 } from '@/pages/marketing/PortalSpotlight'
+import { Link } from 'react-router-dom'
 import { recruiterPortalUrl, studentPortalUrl } from '@/lib/tenant'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { OPERATOR, POLICY_LINKS } from '@/pages/legal/policies'
+import { MARKETING_SECTIONS, REGISTER_ITEM, SHOW_PRICING } from './sections'
+import SignInMenu from './SignInMenu'
 
 // Public marketing home page, served on the apex domain (myjobcoach.in).
 // It sells the student product: a student can sign up on their own and use the
@@ -115,9 +105,6 @@ const STEPS: HowItWorksStep[] = [
     ],
   },
 ]
-
-// Set to false to hide the pricing section (and its nav item) again.
-const SHOW_PRICING = true
 
 // Student plans. Prices and allowances MUST match backend
 // app/services/entitlements.py (PRICES_INR, FEATURES, ALWAYS_FREE) — checkout
@@ -399,17 +386,6 @@ const RECRUITER_POINTS = [
   },
 ]
 
-// Section id -> nav item name, in page order.
-const SECTION_NAV: Array<[string, string]> = [
-  ['hero', 'Home'],
-  ['ai-tools', 'AI Tools'],
-  ['practice', 'Practice'],
-  ['get-hired', 'Get Hired'],
-  ['how-it-works', 'How It Works'],
-  ...(SHOW_PRICING ? ([['pricing', 'Pricing']] as Array<[string, string]>) : []),
-  ['for-colleges', 'Colleges'],
-  ['for-recruiters', 'Recruiters'],
-]
 
 export default function Landing() {
   const [activeSection, setActiveSection] = useState('Home')
@@ -418,6 +394,15 @@ export default function Landing() {
   const scrollTo = (id: string) => () =>
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
+  // Arriving from another page (MarketingShell links to /#pricing and the
+  // like): jump to that section once it has rendered.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!id) return
+    const el = document.getElementById(id)
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth' }))
+  }, [])
+
   // Scroll-spy: the section crossing a thin band around the viewport middle
   // owns the navbar highlight, so exactly one item is active at a time.
   useEffect(() => {
@@ -425,13 +410,13 @@ export default function Landing() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
-          const match = SECTION_NAV.find(([id]) => id === entry.target.id)
-          if (match) setActiveSection(match[1])
+          const match = MARKETING_SECTIONS.find((sec) => sec.id === entry.target.id)
+          if (match) setActiveSection(match.name)
         }
       },
       { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
     )
-    for (const [id] of SECTION_NAV) {
+    for (const { id } of MARKETING_SECTIONS) {
       const el = document.getElementById(id)
       if (el) observer.observe(el)
     }
@@ -449,77 +434,22 @@ export default function Landing() {
         MyJobCoach
       </a>
 
-      {/* Sign in, top-right. One menu rather than separate buttons: the
-          centred nav pill leaves only ~200px of room beside it on a laptop. */}
-      <div className="fixed top-6 right-4 sm:right-6 z-50">
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger
-            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-lg outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-sky-400"
-            style={{ backdropFilter: 'blur(20px) saturate(180%)', WebkitBackdropFilter: 'blur(20px) saturate(180%)' }}
-          >
-            <LogIn className="h-4 w-4" aria-hidden />
-            Sign in
-            <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            sideOffset={8}
-            className="w-60 rounded-xl border-white/15 bg-slate-900/95 p-1.5 text-white shadow-xl"
-          >
-            <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2.5 focus:bg-white/10 focus:text-white">
-              <a href={studentPortalUrl('/login')} className="flex items-start gap-3">
-                <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
-                <span>
-                  <span className="block text-sm font-medium">Student sign in</span>
-                  <span className="block text-xs text-gray-400">Signed up on your own</span>
-                </span>
-              </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => setFinderOpen(true)}
-              className="cursor-pointer rounded-lg px-3 py-2.5 focus:bg-white/10 focus:text-white"
-            >
-              <span className="flex items-start gap-3">
-                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
-                <span>
-                  <span className="block text-sm font-medium">College students &amp; staff</span>
-                  <span className="block text-xs text-gray-400">Find your college's portal</span>
-                </span>
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-3 py-2.5 focus:bg-white/10 focus:text-white">
-              <a href={recruiterPortalUrl('/login')} className="flex items-start gap-3">
-                <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
-                <span>
-                  <span className="block text-sm font-medium">Recruiter sign in</span>
-                  <span className="block text-xs text-gray-400">Hiring teams and HR</span>
-                </span>
-              </a>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      <SignInMenu onFindPortal={() => setFinderOpen(true)} />
 
       <GlassmorphismNavBar
         active={activeSection}
         items={[
+          ...MARKETING_SECTIONS.map((sec) => ({
+            name: sec.name,
+            icon: sec.icon,
+            action:
+              sec.id === 'hero'
+                ? () => window.scrollTo({ top: 0, behavior: 'smooth' })
+                : scrollTo(sec.id),
+          })),
           {
-            name: 'Home',
-            icon: Home,
-            action: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
-          },
-          { name: 'AI Tools', icon: LayoutGrid, action: scrollTo('ai-tools') },
-          { name: 'Practice', icon: MessagesSquare, action: scrollTo('practice') },
-          { name: 'Get Hired', icon: Briefcase, action: scrollTo('get-hired') },
-          { name: 'How It Works', icon: ListChecks, action: scrollTo('how-it-works') },
-          ...(SHOW_PRICING
-            ? [{ name: 'Pricing', icon: IndianRupee, action: scrollTo('pricing') }]
-            : []),
-          { name: 'Colleges', icon: Building2, action: scrollTo('for-colleges') },
-          { name: 'Recruiters', icon: GraduationCap, action: scrollTo('for-recruiters') },
-          {
-            name: 'Register now',
-            icon: UserPlus,
+            name: REGISTER_ITEM.name,
+            icon: REGISTER_ITEM.icon,
             action: () => {
               window.location.href = studentPortalUrl('/signup')
             },
@@ -625,9 +555,8 @@ export default function Landing() {
       />
 
       <footer className="border-t border-white/10 bg-black py-10">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-          <span>© {new Date().getFullYear()} MyJobCoach. All rights reserved.</span>
-          <div className="flex items-center gap-5">
+        <div className="max-w-6xl mx-auto px-6 space-y-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
             <a href={studentPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
               Students: start free →
             </a>
@@ -637,6 +566,20 @@ export default function Landing() {
             <a href={recruiterPortalUrl('/signup')} className="text-blue-400 hover:text-blue-300">
               Recruiters: hire here →
             </a>
+          </div>
+
+          {/* Policy links, from the same list the compliance pages use. */}
+          <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+            <span>
+              © {new Date().getFullYear()} MyJobCoach. Operated by {OPERATOR.name}.
+            </span>
+            <nav aria-label="Legal and policies" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              {POLICY_LINKS.map((l) => (
+                <Link key={l.to} to={l.to} className="hover:text-gray-300">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </footer>

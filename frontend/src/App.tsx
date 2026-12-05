@@ -41,6 +41,10 @@ import Applications from '@/pages/portal/Applications'
 import PrepKit from '@/pages/portal/PrepKit'
 import Passport from '@/pages/portal/Passport'
 import PublicPassport from '@/pages/portal/PublicPassport'
+import Privacy from '@/pages/legal/Privacy'
+import Terms from '@/pages/legal/Terms'
+import Refund from '@/pages/legal/Refund'
+import Contact from '@/pages/legal/Contact'
 import Mentoring from '@/pages/portal/Mentoring'
 import Achievements from '@/pages/portal/Achievements'
 import Progress from '@/pages/portal/Progress'
@@ -132,6 +136,13 @@ export default function App() {
         <Route path="/accept-invite/:token" element={<AcceptInvite />} />
         {/* Public: a student's shared placement passport; the token is the credential. */}
         <Route path="/p/:token" element={<PublicPassport />} />
+        {/* Compliance pages. Registered on every host - apex, students.*,
+            recruiters.*, admin.* and every college subdomain - so a link to
+            /terms works from wherever someone happens to be signed in. */}
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/refund" element={<Refund />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/mentor" element={<MentorRoute><MentorWorkspace /></MentorRoute>} />
         <Route path="/recruiter" element={<RecruiterRoute><RecruiterWorkspace /></RecruiterRoute>} />
         <Route

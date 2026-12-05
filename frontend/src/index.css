@@ -63,3 +63,81 @@
     @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-white;
   }
 }
+
+@layer components {
+  /* Long-form prose on the compliance pages (privacy, terms, refunds). The
+     pages are written as plain headings and paragraphs so the text stays
+     readable as legal copy is edited; this styles them in one place. */
+  .legal-body h2 {
+    @apply mt-9 mb-2 text-lg font-semibold text-gray-900;
+  }
+  .legal-body p {
+    @apply mt-3 text-sm leading-relaxed text-gray-700;
+  }
+  .legal-body ul {
+    @apply mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-gray-700;
+  }
+  .legal-body a:not(.no-legal-link) {
+    @apply text-primary-600 hover:underline;
+  }
+  .legal-contact {
+    @apply border-gray-200 bg-gray-50 text-gray-700;
+  }
+  .legal-contact-title {
+    @apply text-gray-900;
+  }
+
+  /* The same prose on the marketing backdrop, for a reader who is signed out. */
+  .legal-body.on-dark h2 {
+    @apply text-white;
+  }
+  .legal-body.on-dark p,
+  .legal-body.on-dark ul {
+    @apply text-gray-300;
+  }
+  .legal-body.on-dark strong {
+    @apply text-white;
+  }
+  .legal-body.on-dark a:not(.no-legal-link) {
+    @apply text-sky-400;
+  }
+  .legal-body.on-dark .legal-contact {
+    @apply border-white/10 bg-white/5 text-gray-300;
+  }
+  .legal-body.on-dark .legal-contact-title {
+    @apply text-white;
+  }
+  .legal-body.on-dark .contact-label {
+    @apply text-gray-200;
+  }
+  .legal-body.on-dark .contact-field {
+    @apply border-white/15 bg-white/5 text-white placeholder:text-gray-500;
+    @apply focus:border-sky-400/50 focus:ring-sky-400/60;
+  }
+  .legal-body.on-dark .contact-done {
+    @apply border-green-400/30 bg-green-500/10 text-green-200;
+  }
+  .legal-body.on-dark .contact-error {
+    @apply border-red-400/30 bg-red-500/10 text-red-200;
+  }
+  .legal-body.on-dark .contact-submit {
+    @apply bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-400 hover:to-cyan-400;
+  }
+}
+
+@layer components {
+  /* The college sign-in card sits on the dark marketing backdrop, but its
+     fields come from the shared <Field>, whose label, hint and error colours
+     are written for the light staff app. Recolour them in this scope rather
+     than forking the component. Controls are not touched here: Login passes
+     its own dark class, so the invalid state keeps its red treatment. */
+  .auth-dark label {
+    @apply text-gray-200;
+  }
+  .auth-dark [data-field] > p {
+    @apply text-gray-400;
+  }
+  .auth-dark [role='alert'] {
+    @apply text-red-300;
+  }
+}

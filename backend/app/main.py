@@ -33,6 +33,7 @@ from app.routers import (
     companies,
     company_directory,
     competitions,
+    contact,
     exam_pathways,
     github,
     hiring_patterns,
@@ -112,6 +113,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router, prefix="/api")
+app.include_router(contact.router, prefix="/api")
 app.include_router(student_accounts.router, prefix="/api")
 app.include_router(employer_accounts.router, prefix="/api")
 app.include_router(users.router, prefix="/api")

@@ -26,6 +26,16 @@ import {
   waitFor,
 } from '../../test/utils'
 
+/** The form's own submit. The page also carries the marketing shell's "Sign
+ *  in" account menu, so the role+name alone is ambiguous. */
+function submitButton(): HTMLElement {
+  const match = screen
+    .getAllByRole('button', { name: /sign in/i })
+    .find((b): b is HTMLButtonElement => (b as HTMLButtonElement).type === 'submit')
+  if (!match) throw new Error('no submit button named "Sign in" on the page')
+  return match
+}
+
 const navigate = vi.fn()
 
 vi.mock('react-router-dom', async () => {
@@ -135,7 +145,7 @@ describe('validation', () => {
   it('asks for the email before calling the API', async () => {
     // No handler is registered for login, so a request would fail the test.
     renderWithProviders(<Login />)
-    await userEvent.click(await screen.findByRole('button', { name: /sign in/i }))
+    await userEvent.click(await submitButton())
     expect(await screen.findByText(/enter the email address/i)).toBeInTheDocument()
   })
 
@@ -143,20 +153,20 @@ describe('validation', () => {
     renderWithProviders(<Login />)
     await userEvent.type(await screen.findByLabelText(/email/i), 'not-an-email')
     await userEvent.type(screen.getByLabelText(/password/i, { selector: 'input' }), 'pw')
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
     expect(await screen.findByText(/doesn’t look like an email/i)).toBeInTheDocument()
   })
 
   it('asks for the roll number in student mode', async () => {
     renderWithProviders(<Login />)
     await userEvent.click(await screen.findByRole('button', { name: 'student' }))
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
     expect(await screen.findByText(/enter your roll number/i)).toBeInTheDocument()
   })
 
   it('clears the message as soon as the field is corrected', async () => {
     renderWithProviders(<Login />)
-    await userEvent.click(await screen.findByRole('button', { name: /sign in/i }))
+    await userEvent.click(await submitButton())
     await screen.findByText(/enter the email address/i)
 
     await userEvent.type(screen.getByLabelText(/email/i), 'h')
@@ -177,7 +187,7 @@ describe('signing in', () => {
     loginReturns(fakeUser({ role: 'principal' }))
     renderWithProviders(<Login />)
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/dashboard'))
     expect(useAuthStore.getState().token).toBe('tok')
@@ -190,7 +200,7 @@ describe('signing in', () => {
     renderWithProviders(<Login />)
     await screen.findByText('Platform Console')
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/colleges'))
   })
@@ -205,7 +215,7 @@ describe('signing in', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'student' }))
     await userEvent.type(screen.getByLabelText(/roll number/i), '1RV001')
     await userEvent.type(screen.getByLabelText(/password/i, { selector: 'input' }), 'a-password')
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/portal'))
   })
@@ -216,7 +226,7 @@ describe('signing in', () => {
     loginReturns(fakeUser({ must_reset_password: true }))
     renderWithProviders(<Login />)
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/reset-password'))
   })
@@ -227,7 +237,7 @@ describe('signing in', () => {
     loginReturns(fakeUser(), 401)
     renderWithProviders(<Login />)
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(/email and password don’t match/i)
@@ -244,7 +254,7 @@ describe('signing in', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'student' }))
     await userEvent.type(screen.getByLabelText(/roll number/i), '1RV001')
     await userEvent.type(screen.getByLabelText(/password/i, { selector: 'input' }), 'wrong')
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/roll number and password/i)
   })
@@ -253,7 +263,7 @@ describe('signing in', () => {
     loginReturns(fakeUser(), 401)
     renderWithProviders(<Login />)
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
     await screen.findByRole('alert')
 
     expect(useAuthStore.getState().token).toBeNull()
@@ -264,17 +274,17 @@ describe('signing in', () => {
     loginReturns(fakeUser(), 401)
     renderWithProviders(<Login />)
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
     await screen.findByRole('alert')
 
-    expect(screen.getByRole('button', { name: /sign in/i })).toBeEnabled()
+    expect(submitButton()).toBeEnabled()
   })
 
   it('clears the previous error when the toggle is switched', async () => {
     loginReturns(fakeUser(), 401)
     renderWithProviders(<Login />)
     await fillStaff()
-    await userEvent.click(screen.getByRole('button', { name: /sign in/i }))
+    await userEvent.click(submitButton())
     await screen.findByRole('alert')
 
     await userEvent.click(screen.getByRole('button', { name: 'student' }))

@@ -38,14 +38,14 @@ export default function RecruiterSignUp() {
   if (sentTo) {
     return (
       <AuthCard title="Check your email">
-        <div className="flex items-start gap-3 bg-primary-50 rounded-lg p-4">
-          <MailCheck className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-sm text-gray-700">
+        <div className="flex items-start gap-3 bg-blue-500/10 border border-blue-300/20 rounded-lg p-4">
+          <MailCheck className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-sm text-gray-200">
             We’ve sent a link to <strong>{sentTo}</strong>. Click it to confirm your email. If your company is new to
             MyJobCoach, we’ll check it and email you when you can start searching — usually within a working day.
           </p>
         </div>
-        <p className="mt-5 text-sm text-gray-500">Already confirmed? <Link to="/login" className="text-primary-600 hover:underline">Sign in</Link></p>
+        <p className="mt-5 text-sm text-gray-400">Already confirmed? <Link to="/login" className="text-sky-400 hover:underline">Sign in</Link></p>
       </AuthCard>
     )
   }
@@ -55,37 +55,37 @@ export default function RecruiterSignUp() {
       subtitle="Find students and graduates by the skills they’ve shown, with what their college and training verified marked as such.">
       <form onSubmit={submit} noValidate className="space-y-3">
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Full name</span>
+          <span className="block text-sm font-medium text-gray-200 mb-1">Full name</span>
           <input autoComplete="name" value={form.full_name} onChange={(e) => set('full_name', e.target.value)} maxLength={120} className={fieldClass} />
         </label>
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Work email</span>
+          <span className="block text-sm font-medium text-gray-200 mb-1">Work email</span>
           <input type="email" autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={fieldClass} placeholder="you@company.com" />
           <span className="block text-xs text-gray-400 mt-1">Colleagues with the same company email share one account.</span>
         </label>
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Password</span>
+          <span className="block text-sm font-medium text-gray-200 mb-1">Password</span>
           <input type="password" autoComplete="new-password" value={form.password} onChange={(e) => set('password', e.target.value)} className={fieldClass} />
           <span className="block text-xs text-gray-400 mt-1">At least 8 characters</span>
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="block text-sm font-medium text-gray-700 mb-1">Company</span>
+            <span className="block text-sm font-medium text-gray-200 mb-1">Company</span>
             <input autoComplete="organization" value={form.company_name} onChange={(e) => set('company_name', e.target.value)} maxLength={160} className={fieldClass} />
           </label>
           <label className="block">
-            <span className="block text-sm font-medium text-gray-700 mb-1">Your role <span className="text-gray-400 font-normal">(optional)</span></span>
+            <span className="block text-sm font-medium text-gray-200 mb-1">Your role <span className="text-gray-400 font-normal">(optional)</span></span>
             <input autoComplete="organization-title" value={form.job_title} onChange={(e) => set('job_title', e.target.value)} maxLength={120} className={fieldClass} placeholder="Talent Acquisition" />
           </label>
         </div>
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Company website <span className="text-gray-400 font-normal">(optional)</span></span>
+          <span className="block text-sm font-medium text-gray-200 mb-1">Company website <span className="text-gray-400 font-normal">(optional)</span></span>
           <input type="url" value={form.website} onChange={(e) => set('website', e.target.value)} maxLength={300} className={fieldClass} placeholder="https://" />
         </label>
-        {error && <p role="alert" className="px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">{error}</p>}
+        {error && <p role="alert" className="px-3 py-2 bg-red-500/10 border border-red-400/30 rounded-lg text-red-200 text-sm">{error}</p>}
         <button type="submit" disabled={busy} className={submitClass}>{busy ? 'Creating…' : 'Create account'}</button>
       </form>
-      <p className="mt-5 text-sm text-gray-500">Already have an account? <Link to="/login" className="text-primary-600 hover:underline">Sign in</Link></p>
+      <p className="mt-5 text-sm text-gray-400">Already have an account? <Link to="/login" className="text-sky-400 hover:underline">Sign in</Link></p>
     </AuthCard>
   )
 }

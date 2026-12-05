@@ -47,6 +47,18 @@ export function portalBaseDomain(): string {
   return window.location.hostname.replace(/^www\./, '')
 }
 
+/** The apex marketing site (myjobcoach.in<path>), from wherever we are now.
+ *  A college portal and the self-serve portals are separate hosts, so a link
+ *  to a landing-page section has to cross to the apex rather than stay put. */
+export function apexUrl(path = '/'): string {
+  const { protocol, hostname, port } = window.location
+  const bare = hostname.replace(/^www\./, '')
+  const sub = getSubdomain(hostname)
+  // rit.myjobcoach.in -> myjobcoach.in; rit.localhost -> localhost; apex stays.
+  const base = sub ? bare.slice(sub.length + 1) : bare
+  return `${protocol}//${base}${port ? `:${port}` : ''}${path}`
+}
+
 // Reserved subdomain for employers' HR (recruiters.myjobcoach.in). Mirrors
 // RECRUITER_SUBDOMAIN in backend config.
 export const RECRUITER_SUBDOMAIN = 'recruiters'

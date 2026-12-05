@@ -27,13 +27,13 @@ export default function VerifyEmail() {
     <AuthCard title={error ? 'That link didn’t work' : 'Confirming your email…'}>
       {error ? (
         <>
-          <p className="text-sm text-gray-600">{error}</p>
-          <p className="mt-4 text-sm text-gray-500">
-            If you already confirmed, just <Link to="/login" className="text-primary-600 hover:underline">sign in</Link>.
+          <p className="text-sm text-gray-300">{error}</p>
+          <p className="mt-4 text-sm text-gray-400">
+            If you already confirmed, just <Link to="/login" className="text-sky-400 hover:underline">sign in</Link>.
             Otherwise sign in and choose “Send the link again”.
           </p>
         </>
-      ) : <p className="text-sm text-gray-500">One moment.</p>}
+      ) : <p className="text-sm text-gray-400">One moment.</p>}
     </AuthCard>
   )
 }

@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store/authStore'
 import api from '@/lib/api'
 import { apiError } from '@/pages/portal/coach-ui'
 import AuthCard, { fieldClass, submitClass } from './AuthCard'
+import TermsNotice from '@/components/TermsNotice'
 import { selfServePortal } from './portal'
 
 /** Email sign-in for the self-serve portals: students with no college, and
@@ -51,28 +52,29 @@ export default function StudentSignIn() {
     <AuthCard title="Welcome back" subtitle={portal.signInSubtitle}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Email</span>
+          <span className="block text-sm font-medium text-gray-200 mb-1">Email</span>
           <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} />
         </label>
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Password</span>
+          <span className="block text-sm font-medium text-gray-200 mb-1">Password</span>
           <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={fieldClass} />
         </label>
         {error && (
-          <div role="alert" className="px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          <div role="alert" className="px-3 py-2 bg-red-500/10 border border-red-400/30 rounded-lg text-red-200 text-sm">
             {error}
             {unconfirmed && (
               resent
-                ? <p className="mt-1 text-xs text-gray-600">Sent again — check your inbox and spam folder.</p>
-                : <button type="button" onClick={resend} className="block mt-1 text-xs font-medium text-primary-700 hover:underline">Send the link again</button>
+                ? <p className="mt-1 text-xs text-gray-300">Sent again — check your inbox and spam folder.</p>
+                : <button type="button" onClick={resend} className="block mt-1 text-xs font-medium text-sky-300 hover:underline">Send the link again</button>
             )}
           </div>
         )}
         <button type="submit" disabled={busy} className={submitClass}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <TermsNotice className="pt-1" />
       </form>
       <div className="mt-5 flex justify-between text-sm">
-        <Link to="/forgot-password" className="text-primary-600 hover:underline">Forgot password?</Link>
-        <Link to="/signup" className="text-primary-600 hover:underline font-medium">Create an account</Link>
+        <Link to="/forgot-password" className="text-sky-400 hover:underline">Forgot password?</Link>
+        <Link to="/signup" className="text-sky-400 hover:underline font-medium">Create an account</Link>
       </div>
       <p className="mt-6 text-xs text-gray-400">{portal.elsewhere}</p>
     </AuthCard>

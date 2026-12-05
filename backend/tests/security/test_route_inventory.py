@@ -59,6 +59,13 @@ PUBLIC_ENDPOINTS = {
     ("POST", "/api/auth/student/verify"): "The emailed token is the credential; spending it activates the account.",
     ("POST", "/api/auth/student/resend"): "Re-sends a pending confirmation link; same reply for any address, throttled.",
     ("POST", "/api/auth/student/forgot"): "Sends a reset link to a confirmed address; same reply for any address, throttled.",
+    ("POST", "/api/contact"): (
+        "The public contact form on the marketing site. Writes nothing and "
+        "reads nothing: it emails one message to settings.SUPPORT_EMAIL, which "
+        "the caller cannot influence. Guarded by a honeypot field, address "
+        "validation and a per-IP hourly cap, and the body is escaped before it "
+        "goes into the HTML part."
+    ),
     ("POST", "/api/daily-updates/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
     ("POST", "/api/job-leads/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
     ("POST", "/api/tech-radar/cron/run"): "Unattended scheduler; guarded by CRON_TOKEN.",
