@@ -1856,6 +1856,19 @@ export interface UsageGroup extends Money {
 }
 
 /** AI spend from the usage ledger, for the platform owner. */
+export interface AccountsSummary {
+  total: number
+  new_this_month: number
+  new_last_7_days: number
+  active: number
+  self_signups: number
+  self_signups_pending: number
+  colleges: number
+  by_role: { role: string; count: number }[]
+  by_college: { name: string; count: number }[]
+  by_month: { month: string; count: number }[]
+}
+
 export interface AIUsageReport {
   days: number
   usd_inr: number

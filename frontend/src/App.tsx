@@ -25,6 +25,7 @@ import People from '@/pages/people/People'
 import Colleges from '@/pages/colleges/Colleges'
 import Platform from '@/pages/platform/Platform'
 import AIUsage from '@/pages/platform/AIUsage'
+import Accounts from '@/pages/platform/Accounts'
 import Plans from '@/pages/platform/Plans'
 import Subscription from '@/pages/portal/Subscription'
 import Notifications from '@/pages/notifications/Notifications'
@@ -202,6 +203,7 @@ export default function App() {
           {/* Platform-wide switches. Console only, and super_admin only —
               the API refuses anyone else regardless. */}
           <Route path="platform" element={<ConsoleRoute><Platform /></ConsoleRoute>} />
+          <Route path="accounts" element={<ConsoleRoute><Accounts /></ConsoleRoute>} />
           <Route path="ai-usage" element={<ConsoleRoute><AIUsage /></ConsoleRoute>} />
           <Route path="plans" element={<ConsoleRoute><Plans /></ConsoleRoute>} />
           <Route path="employers" element={<ConsoleRoute><Employers /></ConsoleRoute>} />

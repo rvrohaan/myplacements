@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Network,
   Gauge,
+  UsersRound,
   Gem,
   type LucideIcon,
   Medal,
@@ -123,6 +124,7 @@ const navItems = [
   { to: "/people", icon: Users, label: "People", adminOnly: true },
   // Platform-wide switches: the console, and only for the platform owner.
   { to: "/platform", icon: SlidersHorizontal, label: "Platform", consoleOnly: true, superAdminOnly: true },
+  { to: "/accounts", icon: UsersRound, label: "Accounts", consoleOnly: true, superAdminOnly: true },
   { to: "/ai-usage", icon: Gauge, label: "AI Usage", consoleOnly: true, superAdminOnly: true },
   { to: "/plans", icon: Gem, label: "Plans", consoleOnly: true, superAdminOnly: true },
   { to: "/employers", icon: BriefcaseBusiness, label: "Employers", consoleOnly: true, superAdminOnly: true },

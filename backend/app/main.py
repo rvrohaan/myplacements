@@ -20,6 +20,7 @@ from app.core.migrations import run_migrations
 from app.services.ai_usage import ActorMiddleware
 from app.services.entitlements import QuotaExceeded
 from app.routers import (
+    accounts,
     achievements,
     ai_usage,
     analytics,
@@ -149,6 +150,7 @@ app.include_router(achievements.portal_router, prefix="/api")
 app.include_router(competencies.router, prefix="/api")
 app.include_router(curriculum.router, prefix="/api")
 app.include_router(ai_usage.router, prefix="/api")
+app.include_router(accounts.router, prefix="/api")
 app.include_router(entitlements.portal_router, prefix="/api")
 app.include_router(entitlements.admin_router, prefix="/api")
 app.include_router(payments.portal_router, prefix="/api")

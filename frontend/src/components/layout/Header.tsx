@@ -10,6 +10,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/competencies': 'Competency Framework',
   '/curriculum-gaps': 'Curriculum Gaps',
   '/curriculum': 'Curriculum',
+  '/accounts': 'Accounts',
   '/ai-usage': 'AI Usage',
   '/plans': 'Plans',
   '/employers': 'Employers',
