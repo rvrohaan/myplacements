@@ -125,7 +125,7 @@ export function StudentPreview() {
         </div>
         <div className="mt-6 rounded-xl border border-white/10 bg-black/30 p-4">
           <p className="text-xs uppercase tracking-wider text-gray-500">Today · Day 12 of 30</p>
-          <p className="mt-1 text-sm text-white">Practise 3 behavioural answers out loud, then one timed aptitude set.</p>
+          <p className="mt-1 text-sm text-white">Practice 3 behavioral answers out loud, then one timed aptitude set.</p>
         </div>
       </div>
     </div>

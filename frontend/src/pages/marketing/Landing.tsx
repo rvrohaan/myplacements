@@ -41,7 +41,7 @@ const FEATURES: BentoFeature[] = [
   {
     icon: Bot,
     title: 'AI mock interviews',
-    text: 'HR, technical and behavioural rounds on demand, generated for your branch and the role you are chasing. Answer out loud and get marked on content and delivery — group discussions included.',
+    text: 'HR, technical and behavioral rounds on demand, generated for your branch and the role you are chasing. Answer out loud and get marked on content and delivery — group discussions included.',
     wide: true,
   },
   {
@@ -86,7 +86,7 @@ const STEPS: HowItWorksStep[] = [
   },
   {
     icon: <Bot className="h-6 w-6" strokeWidth={1.5} />,
-    title: 'Practise with AI every day',
+    title: 'Practice with AI every day',
     description: 'One clear task a day, and the AI tools to finish it in an evening.',
     benefits: [
       'Mock interviews, GD and coding practice',
@@ -170,7 +170,7 @@ const COLLEGE_PLANS: Plan[] = [
   {
     title: 'Starter',
     price: { monthly: 4999, yearly: 47990 },
-    description: 'For smaller colleges getting their placement cell organised',
+    description: 'For smaller colleges getting their placement cell organized',
     features: [
       'Up to 1,000 students',
       'Company database & drive management',
@@ -281,7 +281,7 @@ const PRICING_GROUPS: PlanGroup[] = [
 const PRACTICE_POINTS = [
   {
     title: 'Mock interviews on demand',
-    text: 'HR, technical and behavioural sets built for your branch and target role. Answer out loud and the AI scores content and delivery.',
+    text: 'HR, technical and behavioral sets built for your branch and target role. Answer out loud and the AI scores content and delivery.',
   },
   {
     title: 'Answer-by-answer feedback',
@@ -289,7 +289,7 @@ const PRACTICE_POINTS = [
   },
   {
     title: 'Group discussions, evaluated',
-    text: 'Practise GD topics and get judged on what panels actually watch for.',
+    text: 'Practice GD topics and get judged on what panels actually watch for.',
   },
   {
     title: 'Coding practice in the browser',
@@ -320,7 +320,7 @@ const GET_HIRED_POINTS = [
   },
   {
     title: 'Placement passport',
-    text: 'A shareable profile where every skill and achievement is labelled verified, college-confirmed or self-reported.',
+    text: 'A shareable profile where every skill and achievement is labeled verified, college-confirmed or self-reported.',
   },
   {
     title: 'Get found by recruiters',
@@ -464,7 +464,7 @@ export default function Landing() {
           text: 'Your free AI career coach — for students',
         }}
         headline={{ line1: 'Get Job-Ready,', line2: 'With AI In Your Corner' }}
-        subtitle="Practise interviews with AI, fix your resume, close your skill gaps and find the openings worth applying to. Everything between your last class and your first offer letter, in one place."
+        subtitle="Practice interviews with AI, fix your resume, close your skill gaps and find the openings worth applying to. Everything between your last class and your first offer letter, in one place."
         buttons={{
           primary: { text: 'Start free', onClick: () => { window.location.href = studentPortalUrl('/signup') } },
           secondary: { text: 'See the AI tools', onClick: () => document.getElementById('ai-tools')?.scrollIntoView({ behavior: 'smooth' }) },
@@ -484,10 +484,10 @@ export default function Landing() {
         id="practice"
         badge="AI Practice"
         icon={MessagesSquare}
-        heading="Practise the interview before the interview"
+        heading="Practice the interview before the interview"
         subheading="Most students get one shot at a company and no feedback when it goes wrong. Here you get as many rounds as you need, each one marked, so the real interview is not the first time you have answered the question."
         points={PRACTICE_POINTS}
-        primary={{ text: 'Start practising free', href: studentPortalUrl('/signup') }}
+        primary={{ text: 'Start practicing free', href: studentPortalUrl('/signup') }}
         secondary={{ text: 'Student sign in', href: studentPortalUrl('/login') }}
         note="Already have a login from your college? Use Find Portal to reach your college's site."
         preview={<StudentPreview />}
