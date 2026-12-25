@@ -164,12 +164,13 @@ const STUDENT_PLANS: Plan[] = [
   },
 ]
 
-// College pricing, confirmed 2026-11-14. Nothing charges these (colleges are
-// billed by agreement, not online checkout).
+// College pricing, revised 2026-12-25 so each plan covers its AI, Opportunity
+// Radar and onboarding costs. Nothing charges these (colleges are billed by
+// agreement, not online checkout).
 const COLLEGE_PLANS: Plan[] = [
   {
     title: 'Starter',
-    price: { monthly: 4999, yearly: 47990 },
+    price: { monthly: 5499, yearly: 53990 },
     description: 'For smaller colleges getting their placement cell organized',
     features: [
       'Up to 1,000 students',
@@ -183,7 +184,7 @@ const COLLEGE_PLANS: Plan[] = [
   },
   {
     title: 'Professional',
-    price: { monthly: 9999, yearly: 95990 },
+    price: { monthly: 14999, yearly: 143990 },
     description: 'For established placement cells that want AI doing the legwork',
     features: [
       'Up to 5,000 students',
@@ -200,10 +201,10 @@ const COLLEGE_PLANS: Plan[] = [
   },
   {
     title: 'Enterprise',
-    price: { monthly: 19999, yearly: 191990 },
+    price: { monthly: 46999, yearly: 451190 },
     description: 'For universities and college groups running multiple campuses',
     features: [
-      'Unlimited students',
+      'Up to 10,000 students (larger universities: contact sales)',
       'Everything in Professional',
       'Multi-college console',
       'Custom onboarding & data migration',
