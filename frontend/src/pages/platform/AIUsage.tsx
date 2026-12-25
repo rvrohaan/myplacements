@@ -12,7 +12,7 @@ import { CHART_AXIS, Empty, Panel, SERIES, Stat } from '@/pages/analytics/parts'
 
 const PERIODS = [7, 30, 90] as const
 // Proposed student plan prices (per year), to read the projection against.
-const PLANS = [{ name: 'Premium', inr: 999 }, { name: 'Gold', inr: 1999 }]
+const PLANS = [{ name: 'Premium', inr: 999 }, { name: 'Gold', inr: 2499 }]
 
 const inr = (v: number) =>
   v >= 100 ? `₹${Math.round(v).toLocaleString('en-IN')}` : `₹${v.toFixed(2)}`

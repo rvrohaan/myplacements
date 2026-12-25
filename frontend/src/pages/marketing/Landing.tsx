@@ -147,7 +147,7 @@ const STUDENT_PLANS: Plan[] = [
   },
   {
     title: 'Gold',
-    price: { monthly: 299, yearly: 1999 },
+    price: { monthly: 299, yearly: 2499 },
     description: 'The most practice, for placement season',
     features: [
       'Everything in Premium',

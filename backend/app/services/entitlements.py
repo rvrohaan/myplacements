@@ -51,7 +51,7 @@ DISTINCT_FEATURES = {"company_profile"}
 
 #: What a plan costs. Checkout (services.payments) charges exactly these.
 PRICES_INR = {FREE: {"year": 0, "month": 0}, PREMIUM: {"year": 999, "month": 149},
-              GOLD: {"year": 1999, "month": 299}}
+              GOLD: {"year": 2499, "month": 299}}
 
 #: Free forever, on every plan - listed so the portal can say so.
 ALWAYS_FREE = [

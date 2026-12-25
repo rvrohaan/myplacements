@@ -89,8 +89,8 @@ def test_we_charge_our_price_whatever_the_browser_sends(make_client, auth, db, r
     c, h = make_client("rit"), auth(rit.student.user)
     r = c.post(CHECKOUT, headers=h, json={"plan": "gold", "period": "year", "order_amount": 1, "amount_inr": 1})
     out = r.json()
-    assert out["amount_inr"] == 1999 and out["payment_session_id"] and out["mode"] == "sandbox"
-    assert cashfree.orders[out["order_id"]]["order_amount"] == 1999.0
+    assert out["amount_inr"] == 2499 and out["payment_session_id"] and out["mode"] == "sandbox"
+    assert cashfree.orders[out["order_id"]]["order_amount"] == 2499.0
     order = db.query(PaymentOrder).filter_by(order_id=out["order_id"]).one()
     assert (order.student_id, order.plan, order.period, order.status) == (rit.student.id, GOLD, "year", "created")
 
